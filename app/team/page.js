@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getBootstrap, getFixtures, buildIndex, getEntry, getEntryPicks, getEventLive, price } from '../../lib/fpl';
+import { getBootstrap, getFixtures, buildIndex, getEntry, getEntryPicks, getEntryHistory, getEventLive, price } from '../../lib/fpl';
 import Avatar from '../../components/Avatar';
 
 export const revalidate = 60;
@@ -86,12 +86,18 @@ export default async function TeamPage({ searchParams }) {
   let entry = null;
   let picks = null;
   let live = null;
+  let history = null;
   try {
     entry = await getEntry(id);
   } catch {
     entry = null;
   }
   if (entry && gw) {
+    try {
+      history = await getEntryHistory(id);
+    } catch {
+      history = null;
+    }
     try {
       picks = await getEntryPicks(id, gw.id);
       live = await getEventLive(gw.id);
@@ -184,6 +190,26 @@ export default async function TeamPage({ searchParams }) {
     };
   });
 
+  // live gameweek read: FPL publishes the gameweek average and the highest
+  // score, and the entry history carries last week's overall rank.
+  const gwRows = (history?.current || []).filter((r) => r.event <= (gw?.id || 0));
+  const lastRow = gwRows[gwRows.length - 1] || null;
+  const prevRow = gwRows[gwRows.length - 2] || null;
+  const gwAverage = gw?.average_entry_score ?? null;
+  const gwHighest = gw?.highest_score ?? null;
+  const rankDelta =
+    lastRow?.overall_rank && prevRow?.overall_rank ? prevRow.overall_rank - lastRow.overall_rank : null;
+  const aboveAverage = gwAverage !== null && picks ? gwPoints - gwAverage : null;
+  const progressPct =
+    gwHighest && picks ? Math.max(2, Math.min(100, Math.round((gwPoints / gwHighest) * 100))) : null;
+  const CHIP_AR = { wildcard: 'WC', freehit: 'FH', bboost: 'BB', '3xc': 'TC' };
+  const CHIP_NAME = { wildcard: 'الوايلد كارد', freehit: 'الفري هيت', bboost: 'بينش بوست', '3xc': 'تريبل كابتن' };
+  const chips = (history?.chips || []).map((c) => ({
+    code: CHIP_AR[c.name] || c.name,
+    name: CHIP_NAME[c.name] || c.name,
+    event: c.event,
+  }));
+
   const bank = picks?.entry_history ? picks.entry_history.bank / 10 : entry?.last_deadline_bank ? entry.last_deadline_bank / 10 : null;
   const value = picks?.entry_history ? picks.entry_history.value / 10 : entry?.last_deadline_value ? entry.last_deadline_value / 10 : null;
   const eventRank = entry?.summary_event_rank ?? picks?.entry_history?.rank ?? null;
@@ -255,6 +281,63 @@ export default async function TeamPage({ searchParams }) {
         </div>
       ) : entry ? (
         <div className="empty">مفيش تشكيلة متاحة للجولة دي (يمكن الجولة لسه مابدأتش).</div>
+      ) : null}
+
+      {picks && gwAverage !== null ? (
+        <div className="live-card">
+          <div className="live-top">
+            <div className="live-score">
+              <b>{gwPoints}</b>
+              <span>نقطة في الجولة {gw?.id}</span>
+            </div>
+            {aboveAverage !== null ? (
+              <span className={`live-delta ${aboveAverage >= 0 ? 'up' : 'down'}`}>
+                {aboveAverage >= 0 ? '▲' : '▼'} {Math.abs(aboveAverage)} نقطة {aboveAverage >= 0 ? 'فوق' : 'تحت'} متوسط الجولة
+              </span>
+            ) : null}
+          </div>
+          {progressPct !== null ? (
+            <div className="live-bar">
+              <i style={{ width: `${progressPct}%` }} />
+              <span className="live-bar-cap">أعلى نقاط في الجولة {gwHighest}</span>
+            </div>
+          ) : null}
+          <div className="live-grid">
+            <span><i>متوسط الجولة</i><b>{gwAverage}</b></span>
+            <span><i>أعلى نقاط في الجولة</i><b>{gwHighest ?? '—'}</b></span>
+            <span><i>ترتيب الجولة</i><b>{eventRank ? Number(eventRank).toLocaleString('en-US') : '—'}</b></span>
+            <span>
+              <i>الترتيب العام</i>
+              <b>
+                {overallRank ? Number(overallRank).toLocaleString('en-US') : '—'}
+                {rankDelta !== null ? (
+                  <em className={rankDelta >= 0 ? 'up' : 'down'}>
+                    {rankDelta >= 0 ? '▲' : '▼'} {Math.abs(rankDelta).toLocaleString('en-US')}
+                  </em>
+                ) : null}
+              </b>
+            </span>
+            {lastRow?.points_on_bench !== undefined ? (
+              <span><i>نقاط على الدكة</i><b>{lastRow.points_on_bench}</b></span>
+            ) : null}
+            {lastRow?.event_transfers_cost ? (
+              <span><i>خصم التحويلات</i><b>-{lastRow.event_transfers_cost}</b></span>
+            ) : null}
+          </div>
+          {chips.length ? (
+            <div className="chips-row">
+              <span className="chips-label">الشرائح المستخدمة</span>
+              {chips.map((c) => (
+                <span className="chip-use" key={c.code}>
+                  <b>{c.code}</b> {c.name} · ج{c.event}
+                </span>
+              ))}
+            </div>
+          ) : null}
+          <p className="muted small live-note">
+            متوسط الجولة وأعلى نقاط من FPL الرسمي للجولة {gw?.id}. الترتيب العام والتغيّر من سجل فريقك الرسمي.
+          </p>
+        </div>
       ) : null}
 
       {suggestion ? (
