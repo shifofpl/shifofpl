@@ -340,11 +340,11 @@ export default async function TeamPage({ searchParams }) {
                   {fx ? (
                     <>
                       {fx.ownCode ? (
-                        <img className="fx-badge" src={`https://resources.premierleague.com/premierleague/badges/50/t${fx.ownCode}.png`} alt="" loading="lazy" />
+                        <img className="fx-badge" src={`/api/badge/${fx.ownCode}`} alt="" loading="lazy" />
                       ) : null}
                       <span className="fx-vs">ضد</span>
                       {fx.opponentCode ? (
-                        <img className="fx-badge" src={`https://resources.premierleague.com/premierleague/badges/50/t${fx.opponentCode}.png`} alt="" loading="lazy" />
+                        <img className="fx-badge" src={`/api/badge/${fx.opponentCode}`} alt="" loading="lazy" />
                       ) : null}
                       <i className={`fdr-dot fdr${fx.difficulty}`} />
                       {fx.opponentShort} ({fx.home ? 'H' : 'A'})
