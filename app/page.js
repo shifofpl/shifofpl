@@ -5,6 +5,7 @@ import Avatar from '../components/Avatar';
 import Section from '../components/Section';
 import TabCard from '../components/TabCard';
 import TeamPicker from '../components/TeamPicker';
+import DeadlineStrip from '../components/DeadlineStrip';
 
 export const revalidate = 60;
 
@@ -179,15 +180,6 @@ export default async function HomePage() {
     coaches = [];
   }
 
-  const deadlineMs = gw?.deadline_time ? new Date(gw.deadline_time).getTime() - Date.now() : null;
-  const deadlineHours = deadlineMs === null ? null : deadlineMs / 3600000;
-  const deadlineLabel =
-    deadlineHours === null
-      ? ''
-      : deadlineHours >= 24
-        ? `${Math.floor(deadlineHours / 24)} يوم و${Math.floor(deadlineHours % 24)} ساعة`
-        : `${Math.floor(deadlineHours)} ساعة و${Math.round((deadlineHours % 1) * 60)} دقيقة`;
-
   const flagged = players
     .filter((p) => p.status && p.status !== 'a')
     .sort((a, b) => (a.chance ?? 100) - (b.chance ?? 100))
@@ -232,12 +224,7 @@ export default async function HomePage() {
 
   return (
     <>
-      {deadlineHours !== null && deadlineHours <= 48 ? (
-        <Link href="#radar" className="deadline-strip">
-          <span>⏰ فاضل للديدلاين {deadlineLabel} — الجولة {gw?.id}</span>
-          <b>راجع الرادار قبل ما تعدّل ←</b>
-        </Link>
-      ) : null}
+      <DeadlineStrip deadline={gw?.deadline_time} gw={gw?.id} />
       <div className="wrap" style={{ paddingTop: 24 }}>
         <section className="hero">
           <div>
