@@ -17,7 +17,7 @@ const POS_CODE = { 1: 'GKP', 2: 'DEF', 3: 'MID', 4: 'FWD' };
 // wrap, so every card reads as one line.
 const shortName = (nameAr) => {
   const parts = String(nameAr || '').trim().split(' ').filter(Boolean);
-  if (parts.length > 1 && parts.join(' ').length > 12) return parts[parts.length - 1];
+  if (parts.length > 1 && parts.join(' ').length > 10) return parts[parts.length - 1];
   return parts.join(' ');
 };
 
@@ -325,6 +325,9 @@ export default async function TeamPage({ searchParams }) {
                 ) : null}
               </b>
             </span>
+            {lastRow?.percentile_rank ? (
+              <span><i>ترتيبك المئوي</i><b>أعلى {lastRow.percentile_rank}%</b></span>
+            ) : null}
             {lastRow?.points_on_bench !== undefined ? (
               <span><i>نقاط على الدكة</i><b>{lastRow.points_on_bench}</b></span>
             ) : null}
