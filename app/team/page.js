@@ -24,15 +24,21 @@ const shortName = (nameAr) => {
 
 const kickoffAr = (iso) => {
   if (!iso) return '';
-  return new Intl.DateTimeFormat('ar-EG', {
+  const parts = new Intl.DateTimeFormat('ar-EG', {
     timeZone: 'Africa/Cairo',
-    weekday: 'short',
     day: 'numeric',
     month: 'short',
     hour: 'numeric',
     minute: '2-digit',
     hour12: true,
-  }).format(new Date(iso));
+  }).formatToParts(new Date(iso));
+  const get = (t) => parts.find((p) => p.type === t)?.value || '';
+  const day = get('day');
+  const month = get('month');
+  const hour = get('hour');
+  const minute = get('minute');
+  const ampm = get('dayPeriod').replace(/\s+/g, '');
+  return `${day} ${month} · ${hour}:${minute} ${ampm}`;
 };
 
 const initialsOf = (nameAr) =>
@@ -288,10 +294,13 @@ export default async function TeamPage({ searchParams }) {
         <div className="award hero">
           <span className="award-tag">بطل الجولة</span>
           {hero?.player ? (
-            <>
-              <b>{hero.player.nameAr}</b>
-              <span className="award-pts">{rawPts(hero)} نقطة</span>
-            </>
+            <div className="award-body">
+              <Avatar src={hero.player.photoUrl} name={hero.player.nameAr} className="award-img" initials={initialsOf(hero.player.nameAr)} />
+              <div>
+                <b>{hero.player.nameAr}</b>
+                <span className="award-pts">{rawPts(hero)} نقطة</span>
+              </div>
+            </div>
           ) : (
             <b>—</b>
           )}
@@ -299,10 +308,13 @@ export default async function TeamPage({ searchParams }) {
         <div className="award flop">
           <span className="award-tag">خيبة الجولة</span>
           {flop?.player ? (
-            <>
-              <b>{flop.player.nameAr}</b>
-              <span className="award-pts">{rawPts(flop)} نقطة</span>
-            </>
+            <div className="award-body">
+              <Avatar src={flop.player.photoUrl} name={flop.player.nameAr} className="award-img" initials={initialsOf(flop.player.nameAr)} />
+              <div>
+                <b>{flop.player.nameAr}</b>
+                <span className="award-pts">{rawPts(flop)} نقطة</span>
+              </div>
+            </div>
           ) : (
             <b>—</b>
           )}
@@ -310,10 +322,13 @@ export default async function TeamPage({ searchParams }) {
         <div className="award nightmare">
           <span className="award-tag">كابوس الجولة</span>
           {nightmare?.player ? (
-            <>
-              <b>{nightmare.player.nameAr}</b>
-              <span className="award-pts">{rawPts(nightmare)} نقطة على الدكة</span>
-            </>
+            <div className="award-body">
+              <Avatar src={nightmare.player.photoUrl} name={nightmare.player.nameAr} className="award-img" initials={initialsOf(nightmare.player.nameAr)} />
+              <div>
+                <b>{nightmare.player.nameAr}</b>
+                <span className="award-pts">{rawPts(nightmare)} نقطة على الدكة</span>
+              </div>
+            </div>
           ) : (
             <b>—</b>
           )}
@@ -328,6 +343,12 @@ export default async function TeamPage({ searchParams }) {
   const fixturesTab = (
     <div className="card">
       <div className="fx-table">
+        <div className="fx-row fx-head">
+          <span>اللاعب</span>
+          <span>المباراة</span>
+          <span>xP</span>
+          <span>نقاط</span>
+        </div>
         {picksList
           .slice()
           .sort((a, b) => a.position - b.position)
