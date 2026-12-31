@@ -12,13 +12,14 @@ export const revalidate = 86400;
 export async function GET(request, { params }) {
   const { code } = await params;
   const clean = String(code || '').replace(/[^0-9]/g, '');
+  const size = new URL(request.url).searchParams.get('size') === '250' ? '250x250' : '110x140';
   const headers = {
     'cache-control': 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400',
   };
   if (clean) {
     try {
       const res = await fetch(
-        `https://resources.premierleague.com/premierleague/photos/players/110x140/p${clean}.png`,
+        `https://resources.premierleague.com/premierleague/photos/players/${size}/p${clean}.png`,
         { next: { revalidate: 86400 } },
       );
       if (res.ok) {

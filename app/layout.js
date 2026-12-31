@@ -19,16 +19,31 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: '#080d1a',
+  themeColor: '#0fae6e',
   width: 'device-width',
   initialScale: 1,
 };
 
+const ICONS = {
+  home: 'M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5',
+  users: 'M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 20v-2a4 4 0 0 0-3-3.87M16 3.13A4 4 0 0 1 16 11',
+  pitch: 'M4 4h16v16H4zM12 4v16M4 12h4M16 12h4',
+  star: 'M12 3l2.9 6.3 6.6.7-4.9 4.5 1.4 6.5L12 17.8 6 21l1.4-6.5L2.5 10l6.6-.7z',
+};
+
 const NAV = [
-  { href: '/', label: 'الرئيسية' },
-  { href: '/players', label: 'اللاعبين' },
-  { href: '/fixtures', label: 'المباريات' },
+  { href: '/', label: 'الرئيسية', icon: 'home' },
+  { href: '/players', label: 'اللاعبين', icon: 'users' },
+  { href: '/fixtures', label: 'المباريات', icon: 'pitch' },
 ];
+
+function Icon({ name }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={ICONS[name]} />
+    </svg>
+  );
+}
 
 export default function RootLayout({ children }) {
   return (
@@ -37,7 +52,7 @@ export default function RootLayout({ children }) {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap"
           rel="stylesheet"
         />
       </head>
@@ -51,20 +66,23 @@ export default function RootLayout({ children }) {
             <nav className="nav">
               {NAV.map((item) => (
                 <Link key={item.href} href={item.href}>
+                  <Icon name={item.icon} />
                   {item.label}
                 </Link>
               ))}
             </nav>
+            <Link className="btn sm" href="/players">
+              ادخل فريقك
+            </Link>
           </div>
         </header>
         <main>{children}</main>
         <footer className="site-footer">
           <div className="wrap">
-            <p>
-              shifofpl — موقع فانتازي عربي مستقل، مش تابع للبريميرليج ولا لـ FPL الرسمي. كل الأرقام
-              من الـAPI الرسمي للفانتازي.
-            </p>
-            <p className="muted">اتعمل بالعربي 🇪🇬 · داتا محدّثة على السيرفر كل دقيقة</p>
+            <span>
+              <b style={{ color: 'var(--text)' }}>shifofpl</b> — موقع فانتازي عربي مستقل، مش تابع للبريميرليج ولا لـ FPL الرسمي.
+            </span>
+            <span>كل الأرقام من الـAPI الرسمي · بتتحدث على السيرفر كل دقيقة</span>
           </div>
         </footer>
       </body>

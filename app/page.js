@@ -5,51 +5,73 @@ import Avatar from '../components/Avatar';
 
 export const revalidate = 60;
 
-function PlayerRow({ p }) {
+const HERO_IDS = [411, 426, 453];
+
+function FixturesCard({ fixtures, teams, gw }) {
+  const teamById = new Map(teams.map((t) => [t.id, t]));
+  const list = fixtures
+    .filter((f) => f.event === gw?.id)
+    .sort((a, b) => String(a.kickoff_time).localeCompare(String(b.kickoff_time)));
+
   return (
-    <tr>
-      <td>
-        <Link href={`/players/${p.id}`} className="player-cell">
-          <Avatar src={p.photoUrl} name={p.nameAr} />
-          <span>
-            <span className="ar">{p.nameAr}</span>
-            <span className="en">{p.name}</span>
-          </span>
+    <div className="card">
+      <div className="card-head">
+        <h2>مباريات الجولة {gw?.id}</h2>
+        <div className="tabs">
+          <span className="on">مباريات الجولة</span>
+          <Link href="/fixtures">جدول الصعوبة (FDR)</Link>
+        </div>
+      </div>
+      <div className="fixtures">
+        {list.map((f) => {
+          const h = teamById.get(f.team_h);
+          const a = teamById.get(f.team_a);
+          return (
+            <div className="fx-line" key={f.id}>
+              <div className="side home">
+                <span>{h?.nameAr}</span>
+                <span className="team-dot">{h?.short?.slice(0, 3)}</span>
+              </div>
+              <div className="score">{f.finished ? `${f.team_h_score} - ${f.team_a_score}` : '×'}</div>
+              <div className="side away">
+                <span className="team-dot">{a?.short?.slice(0, 3)}</span>
+                <span>{a?.nameAr}</span>
+              </div>
+              <div className="when">{formatKickoff(f.kickoff_time)}</div>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ marginTop: 14, textAlign: 'center' }}>
+        <Link className="btn ghost sm" href="/fixtures">
+          عرض كل المباريات
         </Link>
-      </td>
-      <td>{p.teamAr}</td>
-      <td>{price(p.price)}</td>
-      <td>{p.points}</td>
-      <td>{p.form.toFixed(1)}</td>
-    </tr>
+      </div>
+    </div>
   );
 }
 
-function MiniTable({ title, rows, note, href }) {
+function StatRows({ rows, unit }) {
   return (
     <div>
-      <div className="section-title">
-        <h2>{title}</h2>
-        <Link href={href || '/players'}>{note || 'كل اللاعبين'}</Link>
-      </div>
-      <div className="table-wrap">
-        <table className="data" style={{ minWidth: 0 }}>
-          <thead>
-            <tr>
-              <th>اللاعب</th>
-              <th>الفريق</th>
-              <th>السعر</th>
-              <th>النقاط</th>
-              <th>الفورمة</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((p) => (
-              <PlayerRow key={p.id} p={p} />
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {rows.map((r, i) => (
+        <div className="stat-row" key={r.id}>
+          <span style={{ width: 18, color: 'var(--muted)', fontWeight: 800 }}>{i + 1}</span>
+          <Avatar src={r.photoUrl} name={r.nameAr} className="avatar" />
+          <div className="who">
+            <b>{r.nameAr}</b>
+            <span>
+              {r.teamAr} · {r.posAr}
+            </span>
+          </div>
+          <div style={{ width: 90 }}>
+            <div className="bar">
+              <i style={{ width: `${Math.min(100, (r[unit.key] / unit.max) * 100)}%` }} />
+            </div>
+          </div>
+          <div className="num">{unit.format(r)}</div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -58,38 +80,37 @@ export default async function HomePage() {
   const [bootstrap, fixtures] = await Promise.all([getBootstrap(), getFixtures()]);
   const idx = buildIndex(bootstrap, fixtures);
   const { players, next, current, teams } = idx;
+  const gw = next || current;
+
+  const byId = new Map(players.map((p) => [p.id, p]));
+  const hero = HERO_IDS.map((id) => byId.get(id)).filter(Boolean);
 
   const played = players.filter((p) => p.minutes > 450);
   const topPoints = [...players].sort((a, b) => b.points - a.points).slice(0, 5);
-  const topForm = [...played].sort((a, b) => b.form - a.form).slice(0, 5);
   const topOwned = [...players].sort((a, b) => b.selected - a.selected).slice(0, 5);
   const bestValue = [...played]
     .filter((p) => p.price > 0)
     .sort((a, b) => b.points / b.price - a.points / a.price)
     .slice(0, 5);
-
-  const gw = next || current;
-  const gwFixtures = fixtures
-    .filter((f) => f.event === (gw?.id || 1))
-    .sort((a, b) => String(a.kickoff_time).localeCompare(String(b.kickoff_time)));
+  const topForm = [...played].sort((a, b) => b.form - a.form).slice(0, 5);
+  const risers = [...players].filter((p) => p.priceChange > 0).sort((a, b) => b.priceChange - a.priceChange).slice(0, 2);
+  const fallers = [...players].filter((p) => p.priceChange < 0).sort((a, b) => a.priceChange - b.priceChange).slice(0, 2);
 
   const flagged = players.filter((p) => p.status && p.status !== 'a').length;
-  const risers = players.filter((p) => p.priceChange > 0).length;
-  const fallers = players.filter((p) => p.priceChange < 0).length;
-  const teamById = new Map(teams.map((t) => [t.id, t]));
 
   return (
     <div className="wrap">
       <section className="hero">
-        <div className="hero-card">
+        <div>
+          <span className="hero-badge">⚡ مجاني · بدون إعلانات · داتا FPL الرسمية</span>
           <h1>
-            كل أرقام الفانتازي اللي محتاجها، <span style={{ color: 'var(--accent)' }}>بالعربي</span>
+            خطط لتبديلاتك <em>قبل الديدلاين</em> — بالعربي
           </h1>
-          <p className="lead">
-            695 لاعب، الأسعار، الفورمة، الملكية، وصعوبة المباريات الجاية. داتا مباشرة من FPL الرسمي
-            وبتتحدث على السيرفر، مش أرقام محفوظة من يومها.
+          <p>
+            {players.length} لاعب بأرقامهم الحقيقية: النقاط، السعر، الفورمة، الملكية، وصعوبة المباريات الجاية.
+            كل حاجة في مكان واحد بدل ما تلف بين عشر صفحات.
           </p>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <div className="hero-actions">
             <Link className="btn" href="/players">
               جدول اللاعبين
             </Link>
@@ -97,63 +118,164 @@ export default async function HomePage() {
               مباريات الجولة
             </Link>
           </div>
-          <div className="grid cards-4" style={{ marginTop: 18 }}>
-            <div className="card">
-              <h3>لاعبين في الداتا</h3>
-              <div className="big">{players.length}</div>
-              <div className="sub">من الـAPI الرسمي</div>
-            </div>
-            <div className="card">
-              <h3>غايبين أو مشكوك فيهم</h3>
-              <div className="big">{flagged}</div>
-              <div className="sub">حالتهم مش «متاح»</div>
-            </div>
-            <div className="card">
-              <h3>أسعار طلعت الجولة دي</h3>
-              <div className="big" style={{ color: 'var(--accent)' }}>{risers}</div>
-              <div className="sub">لاعب سعره زاد</div>
-            </div>
-            <div className="card">
-              <h3>أسعار نزلت</h3>
-              <div className="big" style={{ color: 'var(--bad)' }}>{fallers}</div>
-              <div className="sub">لاعب سعره قل</div>
-            </div>
+          <div className="countdown">
+            <Countdown deadline={gw?.deadline_time} variant="hero" />
           </div>
+          <p className="small" style={{ color: 'rgba(255,255,255,.7)', marginTop: 8 }}>
+            ديدلاين الجولة {gw?.id}: {formatDeadline(gw?.deadline_time)}
+          </p>
         </div>
-
-        <div className="hero-card deadline">
-          <h2>{gw ? `الجولة ${gw.id}` : 'الجولة الجاية'}</h2>
-          {gw?.deadline_time ? (
-            <>
-              <p className="muted" style={{ margin: 0 }}>
-                الديدلاين: {formatDeadline(gw.deadline_time)}
-              </p>
-              <Countdown deadline={gw.deadline_time} />
-              <p className="sub" style={{ marginTop: 6 }}>
-                وقت القاهرة. لو باقي أقل من ساعة، حرّك نفسك.
-              </p>
-            </>
-          ) : (
-            <p className="muted">مفيش جولة مفتوحة دلوقتي.</p>
-          )}
-          <ul className="stat-list" style={{ marginTop: 16 }}>
-            {gwFixtures.slice(0, 4).map((f) => (
-              <li key={f.id}>
-                <span>
-                  {teamById.get(f.team_h)?.shortAr} × {teamById.get(f.team_a)?.shortAr}
-                </span>
-                <span className="val muted">{formatKickoff(f.kickoff_time)}</span>
-              </li>
-            ))}
-          </ul>
+        <div className="hero-art" aria-hidden="true">
+          {hero.map((p) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={p.id} src={`/api/photo/${p.code}?size=250`} alt="" />
+          ))}
         </div>
       </section>
 
-      <div className="grid cards-2" style={{ marginTop: 6 }}>
-        <MiniTable title="أعلى نقاط الموسم" rows={topPoints} />
-        <MiniTable title="أحسن فورمة دلوقتي" rows={topForm} note="فلتر الفورمة" href="/players?sort=form" />
-        <MiniTable title="أكتر لاعبين متملكين" rows={topOwned} note="فلتر الملكية" href="/players?sort=selected" />
-        <MiniTable title="أفضل قيمة (نقطة لكل مليون)" rows={bestValue} note="كل اللاعبين" />
+      <div className="grid two" style={{ marginBottom: 18 }}>
+        <div className="card follow-card">
+          <h3>📣 تابع shifofpl</h3>
+          <p>تنبيه قبل الديدلاين، وأهم أخبار الأسعار والإصابات — أول ما تنزل.</p>
+          <div className="follow-actions">
+            <a className="btn" href="https://t.me/" target="_blank" rel="noreferrer">
+              قناة التليجرام
+            </a>
+            <Link className="btn ghost" href="/players">
+              ابدأ من الجدول
+            </Link>
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-head">
+            <h3>ادخل برفيقك</h3>
+            <span className="badge neutral">FPL ID</span>
+          </div>
+          <p className="muted small" style={{ marginTop: -6 }}>
+            اكتب رقم فريقك (FPL ID) وشوف نقاطك وترتيبك في الجولة.
+          </p>
+          <form className="entry-form" action="/team" method="get">
+            <input name="id" inputMode="numeric" placeholder="مثال: 1234567" aria-label="FPL ID" />
+            <button className="btn" type="submit">
+              افتح فريقي
+            </button>
+          </form>
+          <p className="muted small" style={{ margin: '10px 0 0' }}>
+            رقمك موجود في صفحة «Points» على موقع الفانتازي الرسمي.
+          </p>
+        </div>
+      </div>
+
+      <div style={{ marginBottom: 18 }}>
+        <FixturesCard fixtures={fixtures} teams={teams} gw={gw} />
+      </div>
+
+      <div className="card" style={{ marginBottom: 18 }}>
+        <div className="card-head">
+          <h2>عرض الكل</h2>
+          <Link className="more" href="/players">
+            كل اللاعبين ←
+          </Link>
+        </div>
+        <div className="showcase">
+          <Link className="feature" href={`/players/${topPoints[0]?.id}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/api/photo/${topPoints[0]?.code}?size=250`} alt="" />
+            <span className="tag badge up" style={{ alignSelf: 'flex-start' }}>
+              هداف الفانتازي
+            </span>
+            <h4>
+              {topPoints[0]?.nameAr} — {topPoints[0]?.points} نقطة
+            </h4>
+            <p>
+              {price(topPoints[0]?.price)} · ملكية {topPoints[0]?.selected}% · {topPoints[0]?.teamAr}
+            </p>
+          </Link>
+          <div className="mini-grid">
+            {topForm.slice(0, 4).map((p) => (
+              <Link className="mini" key={p.id} href={`/players/${p.id}`}>
+                <Avatar src={p.photoUrl} name={p.nameAr} className="avatar" />
+                <div>
+                  <b>{p.nameAr}</b>
+                  <span>
+                    فورمة {p.form.toFixed(1)} · {p.teamAr}
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="grid three">
+        <div className="card">
+          <div className="card-head">
+            <h3>أعلى نقاط</h3>
+            <span className="badge neutral">{players.length} لاعب</span>
+          </div>
+          <StatRows rows={topPoints} unit={{ key: 'points', max: topPoints[0]?.points || 1, format: (r) => r.points }} />
+        </div>
+        <div className="card">
+          <div className="card-head">
+            <h3>أعلى ملكية</h3>
+            <span className="badge up">متملكين</span>
+          </div>
+          <StatRows rows={topOwned} unit={{ key: 'selected', max: 100, format: (r) => `${r.selected}%` }} />
+        </div>
+        <div className="card">
+          <div className="card-head">
+            <h3>أفضل قيمة</h3>
+            <span className="badge neutral">نقطة / مليون</span>
+          </div>
+          <StatRows
+            rows={bestValue}
+            unit={{ key: 'points', max: bestValue[0]?.points || 1, format: (r) => (r.points / r.price).toFixed(1) }}
+          />
+        </div>
+      </div>
+
+      <div className="grid two" style={{ marginTop: 18 }}>
+        <div className="card">
+          <div className="card-head">
+            <h3>تحرك الأسعار</h3>
+            <span className="badge neutral">الجولة {gw?.id}</span>
+          </div>
+          <div style={{ display: 'grid', gap: 10 }}>
+            {[...risers, ...fallers].map((p) => (
+              <div className="stat-row" key={p.id} style={{ padding: '8px 0' }}>
+                <Avatar src={p.photoUrl} name={p.nameAr} className="avatar" />
+                <div className="who">
+                  <b>{p.nameAr}</b>
+                  <span>
+                    {p.teamAr} · {price(p.price)}
+                  </span>
+                </div>
+                <span className={`badge ${p.priceChange > 0 ? 'up' : 'down'}`}>
+                  {p.priceChange > 0 ? '▲' : '▼'} £{Math.abs(p.priceChange).toFixed(1)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="card">
+          <div className="card-head">
+            <h3>قبل ما تختار</h3>
+            <span className="badge down">{flagged} غايب</span>
+          </div>
+          <p className="muted small">
+            {flagged} لاعب حالتهم مش «متاح» في الفانتازي الرسمي (مصاب أو موقوف أو مشكوك فيه). افتح صفحة اللاعب
+            تشوف الخبر وفرصة اللعب.
+          </p>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
+            <Link className="btn ghost sm" href="/players?sort=minutes">
+              الأكثر مشاركة
+            </Link>
+            <Link className="btn ghost sm" href="/players?sort=form">
+              أحسن فورمة
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );
