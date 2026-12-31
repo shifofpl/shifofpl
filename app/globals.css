@@ -684,8 +684,15 @@ table.data tbody tr:last-child td { border-bottom: none; }
 @media (max-width: 760px) {
   .foot-grid { grid-template-columns: 1fr; gap: 20px; }
   .grid.three { grid-template-columns: 1fr; }
-  .row.coach { grid-template-columns: 26px 1fr auto; }
+  /* coach rows: rank + team + points on line one, captain on line two */
+  .row.coach { grid-template-columns: 26px 1fr auto; grid-template-areas: "rank who pts" "rank cap cap"; row-gap: 3px; }
+  .row.coach > .rank { grid-area: rank; align-self: start; }
+  .row.coach > .who:nth-child(2) { grid-area: who; }
+  .row.coach > b { grid-area: pts; align-self: start; font-size: 15px; }
   .row.coach .chip { display: none; }
+  .row.coach > div:nth-child(4) { grid-area: cap; min-width: 0 !important; display: flex; gap: 6px; align-items: baseline; justify-content: flex-end; }
+  .row.coach > div:nth-child(4) b { font-size: 12.5px; }
+  .row.coach > div:nth-child(4) span { font-size: 11.5px; }
   .lang-pill { display: none; }
 }
 

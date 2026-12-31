@@ -361,9 +361,6 @@ export default async function HomePage() {
                     <Link className="news-feature" href={`/players/${feature.player?.id}`}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={`/api/photo/${feature.player?.code}?size=250&v=3`} alt="" />
-                      <span className="badge up" style={{ position: 'relative', alignSelf: 'flex-start' }}>
-                        تشكيلة الجولة
-                      </span>
                       <h3>{feature.title}</h3>
                       <p>{feature.text}</p>
                     </Link>
@@ -424,7 +421,7 @@ export default async function HomePage() {
           <div className="shead">
             <span className="sicon" aria-hidden="true">📊</span>
             <h2>أرقام الجولة والأسعار</h2>
-            <span className="sbadge">موسم {season || '2026/27'}</span>
+            <span className="sbadge">موسم {(season || '2026/27').replace(/^20/, '')}</span>
           </div>
           <div className="sbody">
             <div className="grid two">
