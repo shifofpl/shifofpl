@@ -883,6 +883,10 @@ table.data tbody tr:last-child td { border-bottom: none; }
 .award.nightmare .award-tag { color: #6b4bb5; }
 @media (max-width: 620px) {
   .awards { grid-template-columns: 1fr; }
+  .tabs-bar { flex-wrap: wrap; overflow: visible; gap: 5px; }
+  .tabs-bar button { padding: 7px 11px; font-size: 12.5px; }
+  .bench-row .pp b { margin-top: 7px; }
+  .pitch-line .pp b { margin-top: 3px; }
   .fx-row { grid-template-columns: 1fr auto; row-gap: 3px; }
   .fx-opp { justify-content: flex-end; }
   .fx-xp, .fx-pts { font-size: 11.5px; }
