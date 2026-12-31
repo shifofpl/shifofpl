@@ -281,11 +281,11 @@ export default async function HomePage() {
         <div className="grid two" style={{ marginTop: 18 }}>
           <div className="card follow-card">
             <h3>📣 تابع shifofpl</h3>
-            <p>تنبيه قبل الديدلاين، وأهم أخبار الأسعار والإصابات — أول ما تنزل.</p>
+            <p>الصفحة بتتحدّث لوحدها قبل كل ديدلاين، وكل رقم فيها من FPL الرسمي.</p>
             <div className="follow-actions">
-              <a className="btn" href="https://t.me/" target="_blank" rel="noreferrer">
-                قناة التليجرام
-              </a>
+              <Link className="btn" href="/fixtures">
+                مباريات الجولة
+              </Link>
               <Link className="btn ghost" href="/players">
                 ابدأ من الجدول
               </Link>

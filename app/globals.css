@@ -210,6 +210,11 @@ main { padding: 24px 0 56px; }
 
 /* ---------- grids ---------- */
 .grid { display: grid; gap: 18px; }
+/* grid items default to min-width:auto, which lets a long row push the whole
+   page wider than a 375px phone. Let the tracks win and wrap inside them. */
+.grid > *, .stack > * { min-width: 0; }
+.row, .rows, .who { min-width: 0; }
+.who b, .who span { overflow-wrap: anywhere; }
 .grid.two { grid-template-columns: 1fr 1fr; }
 .grid.three { grid-template-columns: repeat(3, 1fr); }
 .grid.four { grid-template-columns: repeat(4, 1fr); }
