@@ -893,7 +893,7 @@ table.data tbody tr:last-child td { border-bottom: none; }
   .pitch-line .pp b { margin-top: 3px; }
   .fx-row { grid-template-columns: 1fr auto; row-gap: 3px; }
   .fx-opp { justify-content: flex-end; }
-  .fx-xp, .fx-pts { font-size: 11.5px; }
+  .fx-xp, .fx-pts { font-size: 11.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 }
 
 /* award cards: real photo, one ink colour everywhere */
@@ -907,8 +907,9 @@ table.data tbody tr:last-child td { border-bottom: none; }
 .fx-pill, .fx-opp { white-space: nowrap; }
 .pp b { padding-inline: 4px; }
 @media (max-width: 620px) {
-  .fx-row { grid-template-columns: 1fr auto auto auto; gap: 7px; }
-  .fx-row b { font-size: 12.5px; }
+  .fx-row { grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 6px; }
+  .fx-row b { font-size: 12.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fx-opp, .fx-xp, .fx-pts { white-space: nowrap; }
   .fx-opp { font-size: 11px; gap: 4px; }
   .fx-badge { width: 15px; height: 15px; }
   .fx-ko { font-size: 10px; }

@@ -27,7 +27,7 @@ const kickoffAr = (iso) => {
   const parts = new Intl.DateTimeFormat('ar-EG', {
     timeZone: 'Africa/Cairo',
     day: 'numeric',
-    month: 'short',
+    month: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
     hour12: true,
@@ -38,7 +38,7 @@ const kickoffAr = (iso) => {
   const hour = get('hour');
   const minute = get('minute');
   const ampm = get('dayPeriod').replace(/\s+/g, '');
-  return `${day} ${month} · ${hour}:${minute} ${ampm}`;
+  return `${day}/${month} · ${hour}:${minute} ${ampm}`;
 };
 
 const initialsOf = (nameAr) =>
