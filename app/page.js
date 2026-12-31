@@ -98,8 +98,11 @@ function FixturesList({ fixtures, teams, gw }) {
 export default async function HomePage() {
   const [bootstrap, fixtures] = await Promise.all([getBootstrap(), getFixtures()]);
   const idx = buildIndex(bootstrap, fixtures);
-  const { players, next, current, teams } = idx;
+  const { players, next, current, teams, season } = idx;
+  // gw drives everything that is still ahead (deadline, next fixtures, xP).
+  // lastGw drives results: the GW that was actually played and scored.
   const gw = next || current;
+  const lastGw = current || gw;
 
   const byId = new Map(players.map((p) => [p.id, p]));
   const hero = HERO_IDS.map((id) => byId.get(id)).filter(Boolean);
@@ -201,9 +204,9 @@ export default async function HomePage() {
 
   const newsItems = [
     {
-      title: `تشكيلة الجولة ${gw?.id} المثالية: ${dreamTeam[0]?.nameAr || topPoints[0]?.nameAr}`,
+      title: `تشكيلة الجولة ${lastGw?.id} المثالية: ${dreamTeam[0]?.nameAr || topPoints[0]?.nameAr}`,
       text: dreamTeam.length
-        ? `${dreamTeam.length} لاعب اختارهم FPL في تشكيلة الجولة، وأعلى نقاط ${topPoints[0]?.nameAr} بـ${topPoints[0]?.points} نقطة.`
+        ? `${dreamTeam.length} لاعب اختارهم FPL في تشكيلة الجولة ${lastGw?.id}، وأعلى نقاط في الموسم ${topPoints[0]?.nameAr} بـ${topPoints[0]?.points} نقطة.`
         : `أعلى نقاط في الموسم ${topPoints[0]?.nameAr} بـ${topPoints[0]?.points} نقطة.`,
       player: dreamTeam[0] || topPoints[0],
     },
@@ -223,7 +226,7 @@ export default async function HomePage() {
     },
     {
       title: `أكتر لاعب داخل الفرق: ${mostIn[0]?.nameAr}`,
-      text: `${mostIn[0]?.transfersIn?.toLocaleString('en-US')} نقل داخل الجولة ${gw?.id}.`,
+      text: `${mostIn[0]?.transfersIn?.toLocaleString('en-US')} نقل داخل الجولة ${lastGw?.id}.`,
       player: mostIn[0],
     },
     {
@@ -421,7 +424,7 @@ export default async function HomePage() {
           <div className="shead">
             <span className="sicon" aria-hidden="true">📊</span>
             <h2>أرقام الجولة والأسعار</h2>
-            <span className="sbadge">الجولة {gw?.id}</span>
+            <span className="sbadge">موسم {season || '2026/27'}</span>
           </div>
           <div className="sbody">
             <div className="grid two">
