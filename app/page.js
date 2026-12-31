@@ -7,6 +7,7 @@ import TabCard from '../components/TabCard';
 import TeamPicker from '../components/TeamPicker';
 import DeadlineStrip from '../components/DeadlineStrip';
 
+export const dynamic = 'force-static';
 export const revalidate = 60;
 
 const HERO_IDS = [411, 426, 453];
