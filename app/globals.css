@@ -167,7 +167,7 @@ main { padding: 24px 0 56px; }
 .hero .btn.ghost { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.3); color: #fff; }
 .hero .btn.ghost:hover { background: rgba(255, 255, 255, 0.2); }
 
-.hero-art { position: relative; display: flex; align-items: flex-end; justify-content: center; min-height: 210px; }
+.hero-art { position: relative; display: flex; align-items: flex-end; justify-content: center; min-height: 270px; }
 .hero-art img {
   position: absolute;
   bottom: 0;
@@ -176,9 +176,9 @@ main { padding: 24px 0 56px; }
   object-fit: contain;
   filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.35));
 }
-.hero-art img:nth-child(1) { left: 2%; height: 172px; opacity: 0.95; }
-.hero-art img:nth-child(2) { left: 50%; transform: translateX(-50%); height: 208px; z-index: 2; }
-.hero-art img:nth-child(3) { right: 2%; height: 168px; opacity: 0.95; }
+.hero-art img:nth-child(1) { left: 4%; height: 216px; opacity: 0.95; }
+.hero-art img:nth-child(2) { left: 46%; transform: translateX(-50%); height: 268px; z-index: 2; }
+.hero-art img:nth-child(3) { right: 2%; height: 208px; opacity: 0.95; }
 
 .countdown { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
 .count-box {
@@ -365,6 +365,8 @@ table.data tbody tr:last-child td { border-bottom: none; }
 .showcase { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
 .feature {
   position: relative;
+  overflow: hidden;
+  isolation: isolate;
   border-radius: var(--radius-sm);
   overflow: hidden;
   min-height: 232px;
@@ -375,7 +377,7 @@ table.data tbody tr:last-child td { border-bottom: none; }
   justify-content: flex-end;
   padding: 18px;
 }
-.feature img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+.feature img { position: absolute; left: 0; bottom: 0; height: 108%; width: auto; object-fit: contain; opacity: 0.95; filter: drop-shadow(0 12px 22px rgba(0,0,0,.35)); }
 .feature .tag { position: relative; }
 .feature h4 { position: relative; font-size: 19px; font-weight: 900; margin-top: 8px; }
 .feature p { position: relative; margin: 6px 0 0; font-size: 13.5px; color: rgba(255, 255, 255, 0.8); }

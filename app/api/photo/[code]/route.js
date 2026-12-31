@@ -2,9 +2,9 @@
 // has a photo (new signings 403/404). We proxy them so the browser always gets
 // a real image: the photo when it exists, a neutral silhouette when it does not.
 const SILHOUETTE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 140" width="110" height="140">
-<rect width="110" height="140" fill="#142138"/>
-<circle cx="55" cy="52" r="24" fill="#2b3c5c"/>
-<path d="M18 140c0-24 16-42 37-42s37 18 37 42z" fill="#2b3c5c"/>
+<rect width="110" height="140" fill="#eef2f7"/>
+<circle cx="55" cy="52" r="24" fill="#c3cedd"/>
+<path d="M18 140c0-24 16-42 37-42s37 18 37 42z" fill="#c3cedd"/>
 </svg>`;
 
 export const revalidate = 86400;
