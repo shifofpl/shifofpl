@@ -475,14 +475,20 @@ export default async function TeamPage({ searchParams }) {
     .filter((l) => l.rows.length);
 
   const clubMap = new Map();
+  const rivalSquads = rivals ? rivals.picks.length : 0;
   if (rivals) {
     for (const r of rivals.picks) {
+      const clubsInSquad = new Set();
       for (const pick of r.picks) {
         const player = playerById.get(pick.element);
         if (!player) continue;
-        const row = clubMap.get(player.teamId) || { teamId: player.teamId, own: 0, pts: 0, mine: 0, minePts: 0 };
+        const row = clubMap.get(player.teamId) || { teamId: player.teamId, squads: 0, own: 0, pts: 0, mine: 0, minePts: 0 };
         row.own += 1;
         row.pts += liveById.get(pick.element)?.total_points || 0;
+        if (!clubsInSquad.has(player.teamId)) {
+          clubsInSquad.add(player.teamId);
+          row.squads += 1;
+        }
         clubMap.set(player.teamId, row);
       }
     }
@@ -495,9 +501,15 @@ export default async function TeamPage({ searchParams }) {
       }
     }
   }
+  // compare like with like: my points from a club against the average rival
+  // squad's points from it, not against the sum across every rival.
   const clubRows = [...clubMap.values()]
-    .map((r) => ({ ...r, delta: r.minePts - r.pts }))
-    .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))
+    .map((r) => ({
+      ...r,
+      avg: rivalSquads ? r.pts / rivalSquads : 0,
+      delta: rivalSquads ? r.minePts - r.pts / rivalSquads : 0,
+    }))
+    .sort((a, b) => a.delta - b.delta)
     .slice(0, 8);
 
   const whatIfTab = (
@@ -707,8 +719,9 @@ export default async function TeamPage({ searchParams }) {
           <div className="club-table">
             <div className="club-row club-head">
               <span>النادي</span>
-              <span>عند خصومك</span>
-              <span>نقاطهم</span>
+              <span>خصومك</span>
+              <span>متوسطهم</span>
+              <span>أنت</span>
               <span>الفرق</span>
             </div>
             {clubRows.map((c) => {
@@ -719,18 +732,19 @@ export default async function TeamPage({ searchParams }) {
                     {t?.code ? <img src={`/api/badge/${t.code}`} alt="" loading="lazy" /> : null}
                     {t?.nameAr || t?.name || ''}
                   </span>
-                  <span>{c.own}</span>
-                  <span>{c.pts}</span>
+                  <span>{c.squads}/{rivalSquads}</span>
+                  <span>{c.avg.toFixed(1)}</span>
+                  <span>{c.minePts}</span>
                   <span className={c.delta >= 0 ? 'gain' : 'loss'}>
                     {c.delta > 0 ? '+' : ''}
-                    {c.delta}
+                    {c.delta.toFixed(1)}
                   </span>
                 </div>
               );
             })}
           </div>
           <p className="muted small" style={{ margin: '8px 2px 0' }}>
-            «عند خصومك» = عدد لاعيلي النادي في تشكيلات الخصوم، «نقاطهم» = اللي جابوها في الجولة {gw?.id}. «الفرق» = نقاطك من نفس النادي ناقص نقاطهم.
+            «خصومك» = كام تشكيلة خصم عندها لاعب من النادي (من {rivalSquads}). «متوسطهم» = متوسط نقاط تشكيلة الخصم من النادي في الجولة {gw?.id}. «أنت» = نقاطك من النادي، و«الفرق» = أنت ناقص متوسطهم.
           </p>
         </div>
       ) : null}
