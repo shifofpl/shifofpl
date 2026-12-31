@@ -104,11 +104,11 @@ export default async function HomePage() {
         <div>
           <span className="hero-badge">⚡ مجاني · بدون إعلانات · داتا FPL الرسمية</span>
           <h1>
-            خطط لتبديلاتك <em>قبل الديدلاين</em> — بالعربي
+            خطط لتبديلاتك <em>قبل الديدلاين</em>
           </h1>
           <p>
-            {players.length} لاعب بأرقامهم الحقيقية: النقاط، السعر، الفورمة، الملكية، وصعوبة المباريات الجاية.
-            كل حاجة في مكان واحد بدل ما تلف بين عشر صفحات.
+            بالعربي، ومن غير ما تلف بين عشر صفحات: {players.length} لاعب بأرقامهم الحقيقية — النقاط، السعر،
+            الفورمة، الملكية، وصعوبة المباريات الجاية.
           </p>
           <div className="hero-actions">
             <Link className="btn" href="/players">
@@ -212,7 +212,7 @@ export default async function HomePage() {
         <div className="card">
           <div className="card-head">
             <h3>أعلى نقاط</h3>
-            <span className="badge neutral">{players.length} لاعب</span>
+            <span className="badge neutral">الجولة {gw?.id}</span>
           </div>
           <StatRows rows={topPoints} unit={{ key: 'points', max: topPoints[0]?.points || 1, format: (r) => r.points }} />
         </div>
