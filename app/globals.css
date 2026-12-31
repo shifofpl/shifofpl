@@ -268,8 +268,9 @@ table.data tbody tr:last-child td { border-bottom: none; }
 .diff.d4 { background: #f08a4a; }
 .diff.d5 { background: #ef5b60; color: #fff; }
 
-.fx-row { display: inline-flex; gap: 4px; }
+.fx-row { display: inline-flex; gap: 4px; direction: ltr; }
 .fx {
+  direction: ltr;
   display: inline-flex;
   align-items: center;
   gap: 3px;
