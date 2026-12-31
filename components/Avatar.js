@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 
-export default function Avatar({ src, name, className = 'avatar', size }) {
+export default function Avatar({ src, name, className = 'avatar', size, initials }) {
   const [failed, setFailed] = useState(false);
   const ref = useRef(null);
   const style = size ? { width: size, height: size, flexBasis: size } : undefined;
@@ -13,6 +13,13 @@ export default function Avatar({ src, name, className = 'avatar', size }) {
     if (el && el.complete && el.naturalWidth === 0) setFailed(true);
   }, [src]);
 
+  if ((!src || failed) && initials) {
+    return (
+      <span className={`avatar-ini${className === 'pp-img' ? ' on-pitch' : ''}`} style={style} aria-hidden="true">
+        {initials}
+      </span>
+    );
+  }
   if (!src || failed) {
     // No photo on the PL CDN: render an invisible spacer so the row keeps its
     // alignment instead of showing a grey placeholder or a broken-image icon.

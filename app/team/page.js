@@ -13,15 +13,29 @@ const POS_ORDER = [1, 2, 3, 4];
 const POS_LABEL = { 1: 'حراسة', 2: 'دفاع', 3: 'وسط', 4: 'هجوم' };
 const POS_CODE = { 1: 'GKP', 2: 'DEF', 3: 'MID', 4: 'FWD' };
 
-function PitchPlayer({ p, fixture, benchIndex }) {
+const initialsOf = (nameAr) =>
+  String(nameAr || '')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('');
+
+function PitchPlayer({ p, fixture, benchIndex, benchPos }) {
   const player = p.player;
   if (!player) return null;
   return (
     <div className={`pp${p.is_captain ? ' is-c' : ''}`}>
       <div className="pp-photo">
-        <Avatar src={player.photoUrl} name={player.nameAr} className="pp-img" />
+        <Avatar
+          src={player.photoUrl}
+          name={player.nameAr}
+          className="pp-img"
+          initials={initialsOf(player.nameAr)}
+        />
         {p.is_captain ? <span className="pp-arm c">C</span> : null}
         {p.is_vice_captain ? <span className="pp-arm v">V</span> : null}
+        <span className="pp-pts">{p.points}</span>
       </div>
       <b>{player.nameAr}</b>
       {fixture ? (
@@ -31,10 +45,12 @@ function PitchPlayer({ p, fixture, benchIndex }) {
       ) : (
         <span className="pp-fx fdr0">—</span>
       )}
-      <span className="pp-xp">
-        {p.points} <i>ن</i> · xP {player.epNext.toFixed(1)}
-      </span>
-      {benchIndex ? <span className="pp-bench">{benchIndex}</span> : null}
+      <span className="pp-xp">xP {player.epNext.toFixed(1)}</span>
+      {benchIndex ? (
+        <span className="pp-bench">
+          {benchIndex} · {benchPos}
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -227,6 +243,7 @@ export default async function TeamPage({ searchParams }) {
                   p={p}
                   fixture={p.player ? fixtureFor(p.player.teamId) : null}
                   benchIndex={i + 1}
+                  benchPos={POS_LABEL[p.player?.pos === 'GKP' ? 1 : p.player?.pos === 'DEF' ? 2 : p.player?.pos === 'MID' ? 3 : 4]}
                 />
               ))}
             </div>
