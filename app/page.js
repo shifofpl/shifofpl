@@ -128,7 +128,7 @@ export default async function HomePage() {
         <div className="hero-art" aria-hidden="true">
           {hero.map((p) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={p.id} src={`/api/photo/${p.code}?size=250`} alt="" />
+            <img key={p.id} src={`/api/photo/${p.code}?size=250&v=2`} alt="" />
           ))}
         </div>
       </section>
@@ -181,7 +181,7 @@ export default async function HomePage() {
         <div className="showcase">
           <Link className="feature" href={`/players/${topPoints[0]?.id}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/api/photo/${topPoints[0]?.code}?size=250`} alt="" />
+            <img src={`/api/photo/${topPoints[0]?.code}?size=250&v=2`} alt="" />
             <span className="tag badge up" style={{ alignSelf: 'flex-start' }}>
               هداف الفانتازي
             </span>
