@@ -3,7 +3,7 @@ import { getBootstrap, getFixtures, buildIndex, formatDeadline, formatKickoff, p
 import Countdown from '../components/Countdown';
 import Avatar from '../components/Avatar';
 import Section from '../components/Section';
-import Tabs from '../components/Tabs';
+import TabCard from '../components/TabCard';
 
 export const revalidate = 60;
 
@@ -187,65 +187,79 @@ export default async function HomePage() {
         </div>
       </div>
 
-      <Section
-        id="fixtures"
-        title={`مباريات الجولة ${gw?.id}`}
-        icon="🗓️"
-        badge={`${gw?.id}`}
-        moreHref="/fixtures"
-        footer={`ديدلاين الجولة ${gw?.id}: ${formatDeadline(gw?.deadline_time)} — وقت القاهرة`}
-      >
-        <Tabs
-          items={[
-            {
-              label: 'مباريات الجولة',
-              count: fixtures.filter((f) => f.event === gw?.id).length,
-              content: <FixturesList fixtures={fixtures} teams={teams} gw={gw} />,
-            },
-            {
-              label: 'جدول الصعوبة (FDR)',
-              content: (
-                <div className="empty" style={{ border: 'none', padding: 12 }}>
-                  <p className="muted" style={{ margin: '0 0 12px' }}>
-                    صعوبة كل مباراة لكل فريق، من ١ (سهل) لـ ٥ (صعب) — أرقام FPL الرسمية.
-                  </p>
-                  <Link className="btn ghost sm" href="/fixtures">
-                    افتح جدول المباريات كامل
-                  </Link>
-                </div>
-              ),
-            },
-          ]}
-        />
-      </Section>
+      <section className="section" id="fixtures">
+        <div className="wrap">
+          <TabCard
+            title={`مباريات الجولة ${gw?.id}`}
+            icon="🗓️"
+            badge={`الجولة ${gw?.id}`}
+            moreHref="/fixtures"
+            items={[
+              {
+                label: 'مباريات الجولة',
+                count: fixtures.filter((f) => f.event === gw?.id).length,
+                content: <FixturesList fixtures={fixtures} teams={teams} gw={gw} />,
+              },
+              {
+                label: 'جدول الصعوبة (FDR)',
+                content: (
+                  <div className="empty" style={{ border: 'none', padding: 12 }}>
+                    <p className="muted" style={{ margin: '0 0 12px' }}>
+                      صعوبة كل مباراة لكل فريق، من ١ (سهل) لـ ٥ (صعب) — أرقام FPL الرسمية.
+                    </p>
+                    <Link className="btn ghost sm" href="/fixtures">
+                      افتح جدول المباريات كامل
+                    </Link>
+                  </div>
+                ),
+              },
+            ]}
+            footer={`ديدلاين الجولة ${gw?.id}: ${formatDeadline(gw?.deadline_time)} — وقت القاهرة`}
+          />
+        </div>
+      </section>
 
-      <Section
-        className="alt"
-        id="news"
-        title="الأخبار والمقالات"
-        icon="📰"
-        badge="مولّد آليًا"
-        moreHref="/players"
-        moreLabel="كل الأرقام"
-        footer="كل الأرقام دي بتتولد آليًا من داتا FPL الرسمية كل دقيقة — مش مكتوبة بإيد حد."
-      >
-        <Tabs
-          items={[
-            {
-              label: 'الكل',
-              content: (
-                <div className="news-grid">
-                  <Link className="news-feature" href={`/players/${feature.player?.id}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/api/photo/${feature.player?.code}?size=250&v=2`} alt="" />
-                    <span className="badge up" style={{ position: 'relative', alignSelf: 'flex-start' }}>
-                      تشكيلة الجولة
-                    </span>
-                    <h3>{feature.title}</h3>
-                    <p>{feature.text}</p>
-                  </Link>
+      <section className="section alt" id="news">
+        <div className="wrap">
+          <TabCard
+            title="الأخبار والمقالات"
+            icon="📰"
+            badge="مولّد آليًا"
+            moreHref="/players"
+            moreLabel="كل الأرقام"
+            items={[
+              {
+                label: 'الكل',
+                content: (
+                  <div className="news-grid">
+                    <Link className="news-feature" href={`/players/${feature.player?.id}`}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/api/photo/${feature.player?.code}?size=250&v=2`} alt="" />
+                      <span className="badge up" style={{ position: 'relative', alignSelf: 'flex-start' }}>
+                        تشكيلة الجولة
+                      </span>
+                      <h3>{feature.title}</h3>
+                      <p>{feature.text}</p>
+                    </Link>
+                    <div className="news-list">
+                      {quick.map((n) => (
+                        <Link className="news-item" key={n.title} href={`/players/${n.player?.id}`}>
+                          <Avatar src={n.player?.photoUrl} name={n.player?.nameAr || '؟'} />
+                          <div>
+                            <b>{n.title}</b>
+                            <span>{n.text}</span>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                ),
+              },
+              {
+                label: 'مقالات',
+                content: (
                   <div className="news-list">
-                    {quick.map((n) => (
+                    {newsItems.slice(0, 3).map((n) => (
                       <Link className="news-item" key={n.title} href={`/players/${n.player?.id}`}>
                         <Avatar src={n.player?.photoUrl} name={n.player?.nameAr || '؟'} />
                         <div>
@@ -255,74 +269,50 @@ export default async function HomePage() {
                       </Link>
                     ))}
                   </div>
-                </div>
-              ),
-            },
-            {
-              label: 'مقالات',
-              content: (
-                <div className="news-list">
-                  {newsItems.slice(0, 3).map((n) => (
-                    <Link className="news-item" key={n.title} href={`/players/${n.player?.id}`}>
-                      <Avatar src={n.player?.photoUrl} name={n.player?.nameAr || '؟'} />
-                      <div>
-                        <b>{n.title}</b>
-                        <span>{n.text}</span>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              ),
-            },
-            {
-              label: 'أخبار سريعة',
-              content: (
-                <div className="news-list">
-                  {quick.slice(0, 2).map((n) => (
-                    <Link className="news-item" key={n.title} href={`/players/${n.player?.id}`}>
-                      <Avatar src={n.player?.photoUrl} name={n.player?.nameAr || '؟'} />
-                      <div>
-                        <b>{n.title}</b>
-                        <span>{n.text}</span>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              ),
-            },
-          ]}
-        />
-      </Section>
+                ),
+              },
+              {
+                label: 'أخبار سريعة',
+                content: (
+                  <div className="news-list">
+                    {quick.slice(0, 2).map((n) => (
+                      <Link className="news-item" key={n.title} href={`/players/${n.player?.id}`}>
+                        <Avatar src={n.player?.photoUrl} name={n.player?.nameAr || '؟'} />
+                        <div>
+                          <b>{n.title}</b>
+                          <span>{n.text}</span>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                ),
+              },
+            ]}
+            footer="كل الأرقام دي بتتولد آليًا من داتا FPL الرسمية كل دقيقة — مش مكتوبة بإيد حد."
+          />
+        </div>
+      </section>
 
-      <Section
-        id="numbers"
-        title="أرقام الجولة والأسعار"
-        icon="📊"
-        badge={`الجولة ${gw?.id}`}
-        footer="أبرز النسب وحركة السوق الليلة — افتح صفحة اللاعب تشوف تفاصيله."
-      >
-        <div className="grid two">
-          <div>
-            <div className="shead sm">
-              <span className="sicon" aria-hidden="true">📈</span>
-              <h2>البيانات المتوقعة</h2>
-              <span className="smore" style={{ fontSize: 12.5 }}>اللاعبون</span>
-            </div>
-            <div className="sbody sm">
-              <Tabs
+      <section className="section" id="numbers">
+        <div className="wrap">
+          <div className="shead">
+            <span className="sicon" aria-hidden="true">📊</span>
+            <h2>أرقام الجولة والأسعار</h2>
+            <span className="sbadge">الجولة {gw?.id}</span>
+          </div>
+          <div className="sbody">
+            <div className="grid two">
+              <TabCard
+                small
+                title="البيانات المتوقعة"
+                icon="📈"
                 items={[
                   {
                     label: 'النقاط المتوقعة',
                     content: (
                       <div className="rows">
                         {topEp.map((p) => (
-                          <DataRow
-                            key={p.id}
-                            p={p}
-                            value={p.epNext.toFixed(1)}
-                            barPct={(p.epNext / (topEp[0]?.epNext || 1)) * 100}
-                            badge={<span className="badge up">xP</span>}
-                          />
+                          <DataRow key={p.id} p={p} value={p.epNext.toFixed(1)} barPct={(p.epNext / (topEp[0]?.epNext || 1)) * 100} badge={<span className="badge up">xP</span>} />
                         ))}
                       </div>
                     ),
@@ -332,13 +322,7 @@ export default async function HomePage() {
                     content: (
                       <div className="rows">
                         {topThreat.map((p) => (
-                          <DataRow
-                            key={p.id}
-                            p={p}
-                            value={p.threat.toFixed(0)}
-                            barPct={(p.threat / (topThreat[0]?.threat || 1)) * 100}
-                            badge={<span className="badge neutral">THR</span>}
-                          />
+                          <DataRow key={p.id} p={p} value={p.threat.toFixed(0)} barPct={(p.threat / (topThreat[0]?.threat || 1)) * 100} badge={<span className="badge neutral">THR</span>} />
                         ))}
                       </div>
                     ),
@@ -348,34 +332,19 @@ export default async function HomePage() {
                     content: (
                       <div className="rows">
                         {topDefcon.map((p) => (
-                          <DataRow
-                            key={p.id}
-                            p={p}
-                            value={p.defcon}
-                            barPct={(p.defcon / (topDefcon[0]?.defcon || 1)) * 100}
-                            badge={<span className="badge neutral">DEF</span>}
-                          />
+                          <DataRow key={p.id} p={p} value={p.defcon} barPct={(p.defcon / (topDefcon[0]?.defcon || 1)) * 100} badge={<span className="badge neutral">DEF</span>} />
                         ))}
                       </div>
                     ),
                   },
                 ]}
+                footer="من bootstrap-static الرسمي — نقاط متوقعة، تهديد، ومساهمة دفاعية."
               />
-            </div>
-            <div className="sfoot sm">
-              <span>←</span>
-              <span>كل الأرقام من bootstrap-static الرسمي — نقاط متوقعة، تهديد، ومساهمة دفاعية.</span>
-            </div>
-          </div>
 
-          <div>
-            <div className="shead sm">
-              <span className="sicon" aria-hidden="true">💷</span>
-              <h2>تغيرات الأسعار</h2>
-              <span className="smore" style={{ fontSize: 12.5 }}>مؤشر FPL</span>
-            </div>
-            <div className="sbody sm">
-              <Tabs
+              <TabCard
+                small
+                title="تغيرات الأسعار"
+                icon="💷"
                 items={[
                   {
                     label: 'الارتفاعات',
@@ -383,13 +352,7 @@ export default async function HomePage() {
                     content: (
                       <div className="rows">
                         {risers.map((p) => (
-                          <DataRow
-                            key={p.id}
-                            p={p}
-                            value={`${p.pricePct.toFixed(1)}%`}
-                            barPct={Math.min(100, p.pricePct)}
-                            badge={<span className="badge up">▲</span>}
-                          />
+                          <DataRow key={p.id} p={p} value={`${p.pricePct.toFixed(1)}%`} barPct={Math.min(100, p.pricePct)} badge={<span className="badge up">▲</span>} />
                         ))}
                       </div>
                     ),
@@ -400,27 +363,22 @@ export default async function HomePage() {
                     content: (
                       <div className="rows">
                         {fallers.map((p) => (
-                          <DataRow
-                            key={p.id}
-                            p={p}
-                            value={`${p.pricePct.toFixed(1)}%`}
-                            barPct={Math.min(100, Math.abs(p.pricePct))}
-                            badge={<span className="badge down">▼</span>}
-                          />
+                          <DataRow key={p.id} p={p} value={`${p.pricePct.toFixed(1)}%`} barPct={Math.min(100, Math.abs(p.pricePct))} badge={<span className="badge down">▼</span>} />
                         ))}
                       </div>
                     ),
                   },
                 ]}
+                footer="مؤشر تغيّر السعر من FPL نفسه (مش توقع من عندنا) — فوق ١٠٠ يعني قريب يزيد."
               />
             </div>
-            <div className="sfoot sm">
-              <span>←</span>
-              <span>مؤشر تغيّر السعر من FPL نفسه (مش توقع من عندنا) — فوق ١٠٠ يعني قريب يزيد.</span>
-            </div>
+          </div>
+          <div className="sfoot">
+            <span>←</span>
+            <span>أبرز النسب وحركة السوق الليلة — افتح صفحة اللاعب تشوف تفاصيله.</span>
           </div>
         </div>
-      </Section>
+      </section>
 
       <Section
         className="alt"
