@@ -853,3 +853,17 @@ table.data tbody tr:last-child td { border-bottom: none; }
 .whatif-row { display: flex; justify-content: space-between; gap: 10px; background: var(--bg); border-radius: 10px; padding: 8px 10px; font-size: 13px; }
 .whatif-row .gain { color: #0a8f5a; font-weight: 800; }
 .whatif-row .loss { color: #c0392b; font-weight: 800; }
+
+/* phones: the pitch takes the whole screen width so the player cards grow */
+@media (max-width: 620px) {
+  .pitch-card { margin-inline: -20px; border-radius: 0; border-inline: 0; padding: 10px 8px 14px; }
+  .pitch { border-radius: 12px; padding: 18px 6px 20px; }
+  .pitch-line { gap: 2px; }
+  .pitch-line .pp { flex: 1 1 0; }
+  .pp-photo, .pp-img, .avatar-ini { width: 46px; height: 46px; }
+  .pp b { font-size: 13px; padding: 0 1px; }
+  .pp-fx { font-size: 10px; padding: 1px 6px; }
+  .pp-xp { font-size: 10.5px; }
+  .bench-row { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .bench-row .pp b { font-size: 11.5px; }
+}
