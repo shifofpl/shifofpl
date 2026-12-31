@@ -4,6 +4,7 @@ import Countdown from '../components/Countdown';
 import Avatar from '../components/Avatar';
 import Section from '../components/Section';
 import TabCard from '../components/TabCard';
+import TeamPicker from '../components/TeamPicker';
 
 export const revalidate = 60;
 
@@ -122,6 +123,17 @@ export default async function HomePage() {
     return [...take('GKP', 1), ...take('DEF', 4), ...take('MID', 4), ...take('FWD', 2)];
   };
 
+  const xiMap = {};
+  teams.forEach((t) => {
+    xiMap[t.id] = expectedXI(t.id).map((p) => ({
+      id: p.id,
+      nameAr: p.nameAr,
+      pos: p.pos,
+      epNext: p.epNext,
+      photoUrl: p.photoUrl,
+    }));
+  });
+
   const pressers = players
     .filter(
       (p) =>
@@ -165,6 +177,15 @@ export default async function HomePage() {
   } catch {
     coaches = [];
   }
+
+  const deadlineMs = gw?.deadline_time ? new Date(gw.deadline_time).getTime() - Date.now() : null;
+  const deadlineHours = deadlineMs === null ? null : deadlineMs / 3600000;
+  const deadlineLabel =
+    deadlineHours === null
+      ? ''
+      : deadlineHours >= 24
+        ? `${Math.floor(deadlineHours / 24)} يوم و${Math.floor(deadlineHours % 24)} ساعة`
+        : `${Math.floor(deadlineHours)} ساعة و${Math.round((deadlineHours % 1) * 60)} دقيقة`;
 
   const flagged = players
     .filter((p) => p.status && p.status !== 'a')
@@ -210,6 +231,12 @@ export default async function HomePage() {
 
   return (
     <>
+      {deadlineHours !== null && deadlineHours <= 48 ? (
+        <Link href="#radar" className="deadline-strip">
+          <span>⏰ فاضل للديدلاين {deadlineLabel} — الجولة {gw?.id}</span>
+          <b>راجع الرادار قبل ما تعدّل ←</b>
+        </Link>
+      ) : null}
       <div className="wrap" style={{ paddingTop: 24 }}>
         <section className="hero">
           <div>
@@ -481,16 +508,24 @@ export default async function HomePage() {
           </div>
           <div className="sbody">
             <div className="grid two">
-              <TabCard
-                small
-                title="التشكيلات المتوقعة"
-                icon="🧩"
-                items={radarTeams.map((t) => ({
-                  label: t.shortAr || t.short,
-                  content: <XIList xi={expectedXI(t.id)} />,
-                }))}
-                footer="التشكيل محسوب عندنا من دقايق اللاعبين والنقاط المتوقعة — تقدير مش خبر مؤكد."
-              />
+              <div>
+                <div className="shead sm">
+                  <span className="sicon" aria-hidden="true">🧩</span>
+                  <h2>التشكيلات المتوقعة</h2>
+                  <span className="sbadge">تقدير shifofpl</span>
+                </div>
+                <div className="sbody sm">
+                  <TeamPicker
+                    teams={teams.map((t) => ({ id: t.id, nameAr: t.nameAr }))}
+                    xis={xiMap}
+                  />
+                </div>
+                <div className="sfoot sm">
+                  <span>←</span>
+                  <span>التشكيل محسوب عندنا من دقايق اللاعبين والنقاط المتوقعة — تقدير مش خبر مؤكد.</span>
+                </div>
+              </div>
+
               <TabCard
                 small
                 title="قبل الماتش"

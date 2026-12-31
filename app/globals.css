@@ -665,3 +665,28 @@ table.data tbody tr:last-child td { border-bottom: none; }
   .row.coach .chip { display: none; }
   .lang-pill { display: none; }
 }
+
+/* deadline strip */
+.deadline-strip { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  background: linear-gradient(90deg, #0fae6e, #0a8f5a); color: #fff; padding: 10px 18px; border-radius: 14px;
+  margin: 14px auto 0; max-width: 1180px; font-size: 14px; font-weight: 700; }
+.deadline-strip b { font-weight: 800; }
+/* transfer swap */
+.swap { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin: 6px 0 12px; }
+.swap-side { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.swap-tag { font-size: 11px; font-weight: 800; padding: 3px 7px; border-radius: 999px; background: var(--bg); color: var(--muted); }
+.swap-side.out .swap-tag { background: #fdecec; color: #b42318; }
+.swap-side.in .swap-tag { background: var(--brand-soft); color: var(--brand-dark); }
+.swap-mid { font-size: 18px; color: var(--muted); }
+@media (max-width: 760px) { .swap { grid-template-columns: 1fr; } .swap-mid { display: none; } }
+
+/* team picker */
+.team-filter { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.team-filter label { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+.team-filter select { flex: 1; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-family: inherit; font-size: 14px; font-weight: 700; color: var(--text); }
+/* hero photos: crop to the head so sponsor chest logos never show */
+.hero-art img { object-fit: cover; object-position: 50% 6%; }
+.hero-art img:nth-child(1) { width: 118px; }
+.hero-art img:nth-child(2) { width: 150px; }
+.hero-art img:nth-child(3) { width: 112px; }
+.hero-art::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 74px; background: linear-gradient(180deg, rgba(13,120,77,0) 0%, rgba(11,105,67,.92) 62%); border-radius: 0 0 0 0; pointer-events: none; z-index: 3; }

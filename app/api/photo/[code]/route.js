@@ -1,6 +1,7 @@
 // Player photos come from the Premier League CDN, but not every squad member
-// has a photo (new signings 403/404). We proxy them so the browser always gets
-// a real image: the photo when it exists, a neutral silhouette when it does not.
+// has a photo (new signings 403/404). We proxy the real photo and answer 404
+// when the CDN has none, so the UI can drop the frame instead of showing a
+// placeholder blob.
 const SILHOUETTE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 140" width="110" height="140">
 <rect width="110" height="140" fill="#eef2f7"/>
 <circle cx="55" cy="52" r="24" fill="#c3cedd"/>
@@ -32,7 +33,5 @@ export async function GET(request, { params }) {
       // fall through to the silhouette
     }
   }
-  return new Response(SILHOUETTE, {
-    headers: { ...headers, 'content-type': 'image/svg+xml' },
-  });
+  return new Response(null, { status: 404, headers: { 'cache-control': 'public, max-age=3600' } });
 }
