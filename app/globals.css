@@ -134,6 +134,7 @@ main { padding: 24px 0 56px; }
 .hero {
   position: relative;
   overflow: hidden;
+  overflow: hidden;
   border-radius: 24px;
   background:
     radial-gradient(900px 420px at 12% -10%, rgba(41, 224, 168, 0.35), transparent 60%),
@@ -167,7 +168,7 @@ main { padding: 24px 0 56px; }
 .hero .btn.ghost { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.3); color: #fff; }
 .hero .btn.ghost:hover { background: rgba(255, 255, 255, 0.2); }
 
-.hero-art { position: relative; display: flex; align-items: flex-end; justify-content: center; min-height: 270px; }
+.hero-art { position: relative; display: flex; align-items: flex-end; justify-content: center; min-height: 300px; margin-bottom: -34px; }
 .hero-art img {
   position: absolute;
   bottom: 0;
@@ -176,9 +177,9 @@ main { padding: 24px 0 56px; }
   object-fit: contain;
   filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.35));
 }
-.hero-art img:nth-child(1) { left: 4%; height: 216px; opacity: 0.95; }
-.hero-art img:nth-child(2) { left: 46%; transform: translateX(-50%); height: 268px; z-index: 2; }
-.hero-art img:nth-child(3) { right: 2%; height: 208px; opacity: 0.95; }
+.hero-art img:nth-child(1) { left: -2%; height: 250px; opacity: 0.96; }
+.hero-art img:nth-child(2) { left: 50%; transform: translateX(-50%); height: 300px; z-index: 2; }
+.hero-art img:nth-child(3) { right: -4%; height: 240px; opacity: 0.96; }
 
 .countdown { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
 .count-box {
