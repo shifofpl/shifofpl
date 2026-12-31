@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getBootstrap, getFixtures, buildIndex, formatDeadline, formatKickoff, price, getLeagueStandings, getEntryPicks } from '../lib/fpl';
+import { injuryAr } from '../lib/ar';
 import Countdown from '../components/Countdown';
 import Avatar from '../components/Avatar';
 import Section from '../components/Section';
@@ -107,6 +108,8 @@ export default async function HomePage() {
   const topEp = [...players].sort((a, b) => b.epNext - a.epNext).slice(0, 6);
   const topThreat = [...players].sort((a, b) => b.threat - a.threat).slice(0, 6);
   const topDefcon = [...players].sort((a, b) => b.defcon - a.defcon).slice(0, 6);
+  const eventRisers = [...players].filter((p) => p.priceChange > 0).sort((a, b) => b.priceChange - a.priceChange);
+  const eventFallers = [...players].filter((p) => p.priceChange < 0).sort((a, b) => a.priceChange - b.priceChange);
   const risers = [...players].filter((p) => p.priceChangeSeason > 0).sort((a, b) => b.priceChangeSeason - a.priceChangeSeason).slice(0, 6);
   const fallers = [...players].filter((p) => p.priceChangeSeason < 0).sort((a, b) => a.priceChangeSeason - b.priceChangeSeason).slice(0, 6);
   const maxMove = Math.max(0.1, ...risers.map((p) => p.priceChangeSeason), ...fallers.map((p) => -p.priceChangeSeason));
@@ -205,14 +208,18 @@ export default async function HomePage() {
       player: dreamTeam[0] || topPoints[0],
     },
     {
-      title: `أسرع لاعب صعودًا: ${risers[0]?.nameAr}`,
-      text: `سعره زاد ${risers[0]?.priceChange?.toFixed(1)}m خلال الجولة — بقى ${price(risers[0]?.price || 0)}.`,
-      player: risers[0],
+      title: `أسرع لاعب صعودًا: ${(eventRisers[0] || risers[0])?.nameAr}`,
+      text: eventRisers[0]
+        ? `سعره زاد ${eventRisers[0].priceChange.toFixed(1)}m خلال الجولة — بقى ${price(eventRisers[0].price)}.`
+        : `سعره زاد ${(risers[0]?.priceChangeSeason || 0).toFixed(1)}m من بداية الموسم — بقى ${price(risers[0]?.price || 0)}.`,
+      player: eventRisers[0] || risers[0],
     },
     {
-      title: `أكبر نزول: ${fallers[0]?.nameAr}`,
-      text: `سعره نزل ${Math.abs(fallers[0]?.priceChange || 0).toFixed(1)}m خلال الجولة — بقى ${price(fallers[0]?.price || 0)}.`,
-      player: fallers[0],
+      title: `أكبر نزول: ${(eventFallers[0] || fallers[0])?.nameAr}`,
+      text: eventFallers[0]
+        ? `سعره نزل ${Math.abs(eventFallers[0].priceChange).toFixed(1)}m خلال الجولة — بقى ${price(eventFallers[0].price)}.`
+        : `سعره نزل ${Math.abs(fallers[0]?.priceChangeSeason || 0).toFixed(1)}m من بداية الموسم — بقى ${price(fallers[0]?.price || 0)}.`,
+      player: eventFallers[0] || fallers[0],
     },
     {
       title: `أكتر لاعب داخل الفرق: ${mostIn[0]?.nameAr}`,
@@ -538,7 +545,7 @@ export default async function HomePage() {
                             <Avatar src={p.photoUrl} name={p.nameAr} />
                             <div className="who">
                               <b>{p.nameAr}</b>
-                              <span>{p.teamAr} · {p.news}</span>
+                              <span>{p.teamAr} · {injuryAr(p.news)}</span>
                             </div>
                             <span className="badge neutral">{p.chance != null ? `${p.chance}%` : '—'}</span>
                           </Link>
@@ -590,7 +597,7 @@ export default async function HomePage() {
               <div className="who">
                 <b>{p.nameAr}</b>
                 <span>
-                  {p.teamAr} · {STATUS_AR[p.status] || 'غير متاح'} · {p.news || 'مفيش تفاصيل'}
+                  {p.teamAr} · {STATUS_AR[p.status] || 'غير متاح'} · {injuryAr(p.news) || 'مفيش تفاصيل'}
                 </span>
               </div>
               <span className={`badge ${p.chance !== null && p.chance < 50 ? 'down' : 'neutral'}`}>
