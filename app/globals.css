@@ -279,8 +279,7 @@ main { padding: 24px 0 56px; }
 .table-wrap { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: auto; }
 table.data { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 720px; }
 table.data thead th {
-  position: sticky;
-  top: var(--header-h);
+  position: static;
   background: #f8fafc;
   color: var(--muted);
   font-size: 12.5px;
