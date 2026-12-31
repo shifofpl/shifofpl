@@ -106,9 +106,9 @@ export default async function HomePage() {
   const topEp = [...players].sort((a, b) => b.epNext - a.epNext).slice(0, 6);
   const topThreat = [...players].sort((a, b) => b.threat - a.threat).slice(0, 6);
   const topDefcon = [...players].sort((a, b) => b.defcon - a.defcon).slice(0, 6);
-  const risers = [...players].filter((p) => p.priceChange > 0).sort((a, b) => b.priceChange - a.priceChange).slice(0, 6);
-  const fallers = [...players].filter((p) => p.priceChange < 0).sort((a, b) => a.priceChange - b.priceChange).slice(0, 6);
-  const maxMove = Math.max(0.1, ...risers.map((p) => p.priceChange), ...fallers.map((p) => -p.priceChange));
+  const risers = [...players].filter((p) => p.priceChangeSeason > 0).sort((a, b) => b.priceChangeSeason - a.priceChangeSeason).slice(0, 6);
+  const fallers = [...players].filter((p) => p.priceChangeSeason < 0).sort((a, b) => a.priceChangeSeason - b.priceChangeSeason).slice(0, 6);
+  const maxMove = Math.max(0.1, ...risers.map((p) => p.priceChangeSeason), ...fallers.map((p) => -p.priceChangeSeason));
   const radarTeams = teams
     .map((t) => ({ t, ep: players.filter((p) => p.teamId === t.id).reduce((sum, p) => sum + Math.max(0, p.epNext || 0), 0) }))
     .sort((a, b) => b.ep - a.ep)
@@ -180,10 +180,16 @@ export default async function HomePage() {
     coaches = [];
   }
 
+  const STATUS_AR = { d: 'مشكوك', i: 'مصاب', s: 'موقوف', u: 'مش متاح' };
   const flagged = players
-    .filter((p) => p.status && p.status !== 'a')
-    .sort((a, b) => (a.chance ?? 100) - (b.chance ?? 100))
-    .slice(0, 6);
+    .filter(
+      (p) =>
+        ['d', 'i', 's'].includes(p.status) &&
+        (p.chance === null || p.chance === undefined || p.chance > 0) &&
+        !/has (joined|departed|left)|permanently|free agent/i.test(p.news || '')
+    )
+    .sort((a, b) => b.selected - a.selected)
+    .slice(0, 8);
   const flaggedCount = players.filter((p) => p.status && p.status !== 'a').length;
   const dreamTeam = players.filter((p) => p.dreamteam);
   const mostIn = [...players].sort((a, b) => b.transfersIn - a.transfersIn).slice(0, 4);
@@ -461,7 +467,7 @@ export default async function HomePage() {
                     content: (
                       <div className="rows">
                         {risers.map((p) => (
-                          <DataRow key={p.id} p={p} value={`+${p.priceChange.toFixed(1)}m`} barPct={(p.priceChange / maxMove) * 100} badge={<span className="badge up">▲</span>} />
+                          <DataRow key={p.id} p={p} value={`+${p.priceChangeSeason.toFixed(1)}m`} barPct={(p.priceChangeSeason / maxMove) * 100} badge={<span className="badge up">▲</span>} />
                         ))}
                       </div>
                     ),
@@ -472,13 +478,13 @@ export default async function HomePage() {
                     content: (
                       <div className="rows">
                         {fallers.map((p) => (
-                          <DataRow key={p.id} p={p} value={`${p.priceChange.toFixed(1)}m`} barPct={(Math.abs(p.priceChange) / maxMove) * 100} badge={<span className="badge down">▼</span>} />
+                          <DataRow key={p.id} p={p} value={`${p.priceChangeSeason.toFixed(1)}m`} barPct={(Math.abs(p.priceChangeSeason) / maxMove) * 100} badge={<span className="badge down">▼</span>} />
                         ))}
                       </div>
                     ),
                   },
                 ]}
-                footer="التغيّر الفعلي في سعر اللاعب خلال الجولة (cost_change_event من FPL) — FPL مابينشرش مؤشر توقع للسعر، وإحنا مش بنحسبه."
+                footer="التغيّر الفعلي في سعر اللاعب من بداية الموسم (cost_change_start من FPL) — FPL مابينشرش مؤشر توقع للسعر، وإحنا مش بنحسبه."
               />
             </div>
           </div>
@@ -583,7 +589,7 @@ export default async function HomePage() {
               <div className="who">
                 <b>{p.nameAr}</b>
                 <span>
-                  {p.teamAr} · {p.news || 'مفيش تفاصيل'}
+                  {p.teamAr} · {STATUS_AR[p.status] || 'غير متاح'} · {p.news || 'مفيش تفاصيل'}
                 </span>
               </div>
               <span className={`badge ${p.chance !== null && p.chance < 50 ? 'down' : 'neutral'}`}>
