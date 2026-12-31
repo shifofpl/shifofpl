@@ -452,8 +452,8 @@ table.data tbody tr:last-child td { border-bottom: none; }
 .empty { border: 1px dashed var(--line); border-radius: var(--radius); padding: 28px; text-align: center; color: var(--muted); background: #fff; }
 
 .seg { display: inline-flex; gap: 4px; background: var(--bg); border: 1px solid var(--line); padding: 4px; border-radius: 999px; margin-bottom: 12px; flex-wrap: wrap; }
-.seg button { border: none; background: transparent; font-family: inherit; font-size: 13.5px; font-weight: 700; color: var(--muted); padding: 7px 16px; border-radius: 999px; cursor: pointer; }
-.seg button.on { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(11, 21, 38, 0.12); }
+.seg button, .seg a { display: inline-flex; align-items: center; border: none; background: transparent; font-family: inherit; font-size: 13.5px; font-weight: 700; color: var(--muted); padding: 7px 16px; border-radius: 999px; cursor: pointer; }
+.seg button.on, .seg a.on { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(11, 21, 38, 0.12); }
 
 .filters { display: grid; grid-template-columns: 1.8fr 1fr 1fr auto; gap: 10px; margin-bottom: 14px; align-items: center; }
 .filters input, .filters select { width: 100%; background: #fff; border: 1px solid var(--line); color: var(--text); border-radius: 12px; padding: 11px 14px; font-family: inherit; font-size: 14.5px; outline: none; }
