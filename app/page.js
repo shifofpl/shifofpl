@@ -207,12 +207,12 @@ export default async function HomePage() {
     },
     {
       title: `أسرع لاعب صعودًا: ${risers[0]?.nameAr}`,
-      text: `مؤشر تغيّر السعر ${risers[0]?.pricePct?.toFixed(1)}% — السعر ${price(risers[0]?.price || 0)}.`,
+      text: `سعره زاد ${risers[0]?.priceChange?.toFixed(1)}m خلال الجولة — بقى ${price(risers[0]?.price || 0)}.`,
       player: risers[0],
     },
     {
       title: `أكبر نزول: ${fallers[0]?.nameAr}`,
-      text: `مؤشر تغيّر السعر ${fallers[0]?.pricePct?.toFixed(1)}% — السعر ${price(fallers[0]?.price || 0)}.`,
+      text: `سعره نزل ${Math.abs(fallers[0]?.priceChange || 0).toFixed(1)}m خلال الجولة — بقى ${price(fallers[0]?.price || 0)}.`,
       player: fallers[0],
     },
     {
