@@ -28,17 +28,13 @@ const kickoffAr = (iso) => {
     timeZone: 'Africa/Cairo',
     day: 'numeric',
     month: 'numeric',
-    hour: 'numeric',
+    hour: '2-digit',
     minute: '2-digit',
-    hour12: true,
+    hour12: false,
   }).formatToParts(new Date(iso));
   const get = (t) => parts.find((p) => p.type === t)?.value || '';
-  const day = get('day');
-  const month = get('month');
-  const hour = get('hour');
-  const minute = get('minute');
-  const ampm = get('dayPeriod').replace(/\s+/g, '');
-  return { clock: `${day}/${month} · ${hour}:${minute}`, mark: ampm };
+  // 24-hour clock, digits only: no am/pm marker means nothing for bidi to flip.
+  return `${get('day')}/${get('month')} · ${get('hour')}:${get('minute')}`;
 };
 
 const initialsOf = (nameAr) =>
@@ -367,8 +363,7 @@ export default async function TeamPage({ searchParams }) {
                       {fx.opponentShort} ({fx.home ? 'H' : 'A'})
                       {fx.kickoff ? (
                         <span className="fx-ko">
-                          <span className="fx-clock ltr">{kickoffAr(fx.kickoff).clock}</span>
-                          <span className="fx-am">{kickoffAr(fx.kickoff).mark}</span>
+                          <span className="fx-clock ltr">{kickoffAr(fx.kickoff)}</span>
                         </span>
                       ) : null}
                     </>
