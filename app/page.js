@@ -105,8 +105,9 @@ export default async function HomePage() {
   const topEp = [...players].sort((a, b) => b.epNext - a.epNext).slice(0, 6);
   const topThreat = [...players].sort((a, b) => b.threat - a.threat).slice(0, 6);
   const topDefcon = [...players].sort((a, b) => b.defcon - a.defcon).slice(0, 6);
-  const risers = [...players].filter((p) => p.pricePct > 0).sort((a, b) => b.pricePct - a.pricePct).slice(0, 6);
-  const fallers = [...players].filter((p) => p.pricePct < 0).sort((a, b) => a.pricePct - b.pricePct).slice(0, 6);
+  const risers = [...players].filter((p) => p.priceChange > 0).sort((a, b) => b.priceChange - a.priceChange).slice(0, 6);
+  const fallers = [...players].filter((p) => p.priceChange < 0).sort((a, b) => a.priceChange - b.priceChange).slice(0, 6);
+  const maxMove = Math.max(0.1, ...risers.map((p) => p.priceChange), ...fallers.map((p) => -p.priceChange));
   const radarTeams = teams
     .map((t) => ({ t, ep: players.filter((p) => p.teamId === t.id).reduce((sum, p) => sum + Math.max(0, p.epNext || 0), 0) }))
     .sort((a, b) => b.ep - a.ep)
@@ -468,29 +469,29 @@ export default async function HomePage() {
                 icon="💷"
                 items={[
                   {
-                    label: 'الارتفاعات',
+                    label: 'المرتفعين',
                     count: risers.length,
                     content: (
                       <div className="rows">
                         {risers.map((p) => (
-                          <DataRow key={p.id} p={p} value={`${p.pricePct.toFixed(1)}%`} barPct={Math.min(100, p.pricePct)} badge={<span className="badge up">▲</span>} />
+                          <DataRow key={p.id} p={p} value={`+${p.priceChange.toFixed(1)}m`} barPct={(p.priceChange / maxMove) * 100} badge={<span className="badge up">▲</span>} />
                         ))}
                       </div>
                     ),
                   },
                   {
-                    label: 'الانخفاضات',
+                    label: 'المنخفضين',
                     count: fallers.length,
                     content: (
                       <div className="rows">
                         {fallers.map((p) => (
-                          <DataRow key={p.id} p={p} value={`${p.pricePct.toFixed(1)}%`} barPct={Math.min(100, Math.abs(p.pricePct))} badge={<span className="badge down">▼</span>} />
+                          <DataRow key={p.id} p={p} value={`${p.priceChange.toFixed(1)}m`} barPct={(Math.abs(p.priceChange) / maxMove) * 100} badge={<span className="badge down">▼</span>} />
                         ))}
                       </div>
                     ),
                   },
                 ]}
-                footer="مؤشر تغيّر السعر من FPL نفسه (مش توقع من عندنا) — فوق ١٠٠ يعني قريب يزيد."
+                footer="التغيّر الفعلي في سعر اللاعب خلال الجولة (cost_change_event من FPL) — FPL مابينشرش مؤشر توقع للسعر، وإحنا مش بنحسبه."
               />
             </div>
           </div>
