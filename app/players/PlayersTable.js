@@ -244,7 +244,9 @@ export default function PlayersTable({ players, teams, initialSort = 'points', i
                     {p.fixtures.slice(0, 3).map((f, i) => (
                       <span key={i} className={`fx ${f.home ? 'h' : 'a'}`} title={`الجولة ${f.event}`}>
                         {f.opponentShort}
-                        <b className={`diff d${f.difficulty}`}>{f.difficulty}</b>
+                        {f.difficulty >= 1 && f.difficulty <= 5 ? (
+                          <b className={`diff d${f.difficulty}`}>{f.difficulty}</b>
+                        ) : null}
                       </span>
                     ))}
                   </span>

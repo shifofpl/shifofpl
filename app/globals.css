@@ -12,6 +12,7 @@
   --warn: #f5b83d;
   --bad: #f2555a;
   --radius: 14px;
+  --header-h: 64px;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 
@@ -200,7 +201,7 @@ table.data {
 }
 table.data thead th {
   position: sticky;
-  top: 0;
+  top: var(--header-h, 64px);
   background: var(--panel-2);
   color: var(--muted);
   font-size: 12.5px;
@@ -390,6 +391,8 @@ table.data tbody tr:last-child td { border-bottom: none; }
   .filters .count { grid-column: 1 / -1; }
 }
 @media (max-width: 620px) {
+  :root { --header-h: 0px; }
+  table.data thead th { position: static; }
   .grid.cards-4, .grid.cards-2 { grid-template-columns: 1fr; }
   .hero h1 { font-size: 24px; }
   .nav a { padding: 7px 10px; font-size: 14px; }

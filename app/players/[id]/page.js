@@ -175,7 +175,11 @@ export default async function PlayerPage({ params }) {
                       <td>{opp?.nameAr}</td>
                       <td className="muted">{f.is_home ? 'على أرضه' : 'بره'}</td>
                       <td>
-                        <span className={`diff d${f.difficulty}`}>{f.difficulty}</span>
+                        {f.difficulty >= 1 && f.difficulty <= 5 ? (
+                          <span className={`diff d${f.difficulty}`}>{f.difficulty}</span>
+                        ) : (
+                          <span className="muted">—</span>
+                        )}
                       </td>
                     </tr>
                   );
