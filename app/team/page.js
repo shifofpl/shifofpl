@@ -170,6 +170,15 @@ export default async function TeamPage({ searchParams }) {
   // bench order is FPL's own: positions 12..15, keeper first
   const benchSorted = [...bench].sort((a, b) => a.position - b.position);
 
+  // جوائز الجولة — كلها من نقاط الجولة الرسمية، مفيش تقدير
+  const rawPts = (p) => liveById.get(p.element)?.total_points ?? 0;
+  const mins = (p) => liveById.get(p.element)?.minutes ?? 0;
+  const played = starters.filter((p) => p.player && mins(p) > 0);
+  const hero = (played.length ? played : starters.filter((p) => p.player)).slice().sort((a, b) => rawPts(b) - rawPts(a))[0] || null;
+  const flop = (played.length ? played : starters.filter((p) => p.player)).slice().sort((a, b) => rawPts(a) - rawPts(b))[0] || null;
+  const nightmare = benchSorted.filter((p) => p.player).slice().sort((a, b) => rawPts(b) - rawPts(a))[0] || null;
+
+
   // one transfer idea — تقدير shifofpl
   let suggestion = null;
   if (starters.length && picks?.entry_history) {
@@ -386,14 +395,6 @@ export default async function TeamPage({ searchParams }) {
       </div>
     </div>
   );
-
-  // جوائز الجولة — كلها من نقاط الجولة الرسمية، مفيش تقدير
-  const rawPts = (p) => liveById.get(p.element)?.total_points ?? 0;
-  const mins = (p) => liveById.get(p.element)?.minutes ?? 0;
-  const played = starters.filter((p) => p.player && mins(p) > 0);
-  const hero = (played.length ? played : starters.filter((p) => p.player)).slice().sort((a, b) => rawPts(b) - rawPts(a))[0] || null;
-  const flop = (played.length ? played : starters.filter((p) => p.player)).slice().sort((a, b) => rawPts(a) - rawPts(b))[0] || null;
-  const nightmare = benchSorted.filter((p) => p.player).slice().sort((a, b) => rawPts(b) - rawPts(a))[0] || null;
 
   const captainNow = picksList.find((p) => p.is_captain) || null;
   const altCaptains = picksList
