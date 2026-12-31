@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getBootstrap, getFixtures, buildIndex, getEntry, getEntryPicks, getEntryHistory, getEventLive, price } from '../../lib/fpl';
 import Avatar from '../../components/Avatar';
+import TeamTabs from '../../components/TeamTabs';
 
 export const revalidate = 60;
 
@@ -223,6 +224,147 @@ export default async function TeamPage({ searchParams }) {
   const eventRank = entry?.summary_event_rank ?? picks?.entry_history?.rank ?? null;
   const overallRank = entry?.summary_overall_rank ?? null;
 
+  const squadTab = (
+    <>
+      <div className="pitch-card">
+        <div className="pitch">
+          {lines.map((line) => (
+            <div className="pitch-line" key={line.pos}>
+              <span className="pitch-tag">{line.label}</span>
+              {line.players.map((p) => (
+                <PitchPlayer key={p.element} p={p} fixture={p.player ? fixtureFor(p.player.teamId) : null} />
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className="bench">
+          <div className="bench-head">
+            <b>الدكة</b>
+            <span className="muted small">بالترتيب الرسمي</span>
+          </div>
+          <div className="bench-row">
+            {benchSorted.map((p, i) => (
+              <PitchPlayer
+                key={p.element}
+                p={p}
+                fixture={p.player ? fixtureFor(p.player.teamId) : null}
+                benchIndex={i + 1}
+                benchPos={POS_LABEL[p.player?.pos === 'GKP' ? 1 : p.player?.pos === 'DEF' ? 2 : p.player?.pos === 'MID' ? 3 : 4]}
+              />
+            ))}
+          </div>
+        </div>
+        <p className="muted small pitch-note">
+          الألوان على المباراة: أخضر = خصم ساهل، ذهبي = متوسط، أحمر = صعب (تقييم FPL الرسمي للجولة {gw?.id}).
+          النقاط من الجولة {gw?.id} الرسمية، وxP هو توقع FPL للجولة الجاية.
+        </p>
+      </div>
+    </>
+  );
+
+  const fixturesTab = (
+    <div className="card">
+      <div className="fx-table">
+        {picksList
+          .slice()
+          .sort((a, b) => a.position - b.position)
+          .map((p) => {
+            const fx = p.player ? fixtureFor(p.player.teamId) : null;
+            return (
+              <div className="fx-row" key={p.element}>
+                <b>{p.player ? shortName(p.player.nameAr) : p.element}</b>
+                <span className="fx-opp">
+                  {fx ? (
+                    <>
+                      <i className={`fdr-dot fdr${fx.difficulty}`} />
+                      {fx.opponentAr} ({fx.home ? 'ض' : 'خ'})
+                    </>
+                  ) : (
+                    '—'
+                  )}
+                </span>
+                <span className="fx-xp">xP {p.player ? p.player.epNext.toFixed(1) : '—'}</span>
+                <span className="fx-pts">{p.points}</span>
+              </div>
+            );
+          })}
+      </div>
+      <p className="muted small" style={{ margin: '10px 2px 0' }}>
+        (ض) = على أرضك، (خ) = خارج الأرض. اللون = صعوبة المباراة عند FPL (١–٢ ساهل · ٣ متوسط · ٤–٥ صعب).
+      </p>
+    </div>
+  );
+
+  const leaguesTab = (
+    <div className="card">
+      <div className="lg-list">
+        {leagues.length ? (
+          leagues.map((l) => (
+            <div className="lg" key={l.id}>
+              <b>{l.name}</b>
+              <div className="lg-meta">
+                <span>
+                  ترتيبك <b>#{l.rank ? Number(l.rank).toLocaleString('en-US') : '—'}</b>
+                </span>
+                <span>
+                  نقاطك <b>{l.points ?? '—'}</b>
+                </span>
+                {l.size ? <span className="muted">من {Number(l.size).toLocaleString('en-US')}</span> : null}
+                {l.lastRank ? (
+                  <span className={l.rank && l.rank < l.lastRank ? 'muted' : 'muted'}>
+                    كان #{Number(l.lastRank).toLocaleString('en-US')}
+                  </span>
+                ) : null}
+              </div>
+            </div>
+          ))
+        ) : (
+          <p className="muted small" style={{ margin: 0 }}>مفيش ليدجات كلاسيك على الفريق ده.</p>
+        )}
+      </div>
+    </div>
+  );
+
+  const captainNow = picksList.find((p) => p.is_captain) || null;
+  const altCaptains = picksList
+    .filter((p) => p.player && !p.is_captain && p.position <= 11)
+    .map((p) => ({ p, gain: p.points - (captainNow ? captainNow.points / 2 : 0) }))
+    .sort((a, b) => b.gain - a.gain)
+    .slice(0, 3);
+  const benchPoints = benchSorted.reduce((sum, p) => sum + (liveById.get(p.element)?.total_points || 0), 0);
+
+  const whatIfTab = (
+    <div className="card">
+      <div className="whatif">
+        {captainNow?.player ? (
+          <p className="whatif-line">
+            كابتنك كان <b>{captainNow.player.nameAr}</b> وجاب <b>{captainNow.points}</b> نقطة (بالضِعف).
+          </p>
+        ) : null}
+        {altCaptains.length ? (
+          <div className="whatif-list">
+            <span className="muted small">لو كنت كابتن حد تاني (نفس الجولة):</span>
+            {altCaptains.map(({ p, gain }) => (
+              <div className="whatif-row" key={p.element}>
+                <b>{p.player.nameAr}</b>
+                <span className={gain > 0 ? 'gain' : 'loss'}>
+                  {gain > 0 ? '+' : ''}
+                  {Math.round(gain)} نقطة
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : null}
+        <p className="whatif-line">
+          الدكة جابت <b>{benchPoints}</b> نقطة، والكابتن الجاي لوحده.
+        </p>
+        <p className="muted small" style={{ marginBottom: 0 }}>
+          ده حساب مباشر من نقاط الجولة {gw?.id} الرسمية — مفيش توقع فيه.
+        </p>
+      </div>
+    </div>
+  );
+
   return (
     <div className="wrap">
       {entry ? (
@@ -254,39 +396,14 @@ export default async function TeamPage({ searchParams }) {
       )}
 
       {picks ? (
-        <div className="pitch-card">
-          <div className="pitch">
-            {lines.map((line) => (
-              <div className="pitch-line" key={line.pos}>
-                <span className="pitch-tag">{line.label}</span>
-                {line.players.map((p) => (
-                  <PitchPlayer key={p.element} p={p} fixture={p.player ? fixtureFor(p.player.teamId) : null} />
-                ))}
-              </div>
-            ))}
-          </div>
-          <div className="bench">
-            <div className="bench-head">
-              <b>الدكة</b>
-              <span className="muted small">بالترتيب الرسمي</span>
-            </div>
-            <div className="bench-row">
-              {benchSorted.map((p, i) => (
-                <PitchPlayer
-                  key={p.element}
-                  p={p}
-                  fixture={p.player ? fixtureFor(p.player.teamId) : null}
-                  benchIndex={i + 1}
-                  benchPos={POS_LABEL[p.player?.pos === 'GKP' ? 1 : p.player?.pos === 'DEF' ? 2 : p.player?.pos === 'MID' ? 3 : 4]}
-                />
-              ))}
-            </div>
-          </div>
-          <p className="muted small pitch-note">
-            الألوان على المباراة: أخضر = خصم ساهل، رمادي = متوسط، أحمر = صعب (تقييم FPL الرسمي للجولة {gw?.id}).
-            النقاط من الجولة {gw?.id} الرسمية، وxP هو توقع FPL للجولة الجاية.
-          </p>
-        </div>
+        <TeamTabs
+          tabs={[
+            { label: 'تشكيلتي', content: squadTab },
+            { label: 'تأثير المباريات', content: fixturesTab },
+            { label: 'الدوريات', content: leaguesTab },
+            { label: 'ماذا لو؟', content: whatIfTab },
+          ]}
+        />
       ) : entry ? (
         <div className="empty">مفيش تشكيلة متاحة للجولة دي (يمكن الجولة لسه مابدأتش).</div>
       ) : null}
@@ -331,9 +448,6 @@ export default async function TeamPage({ searchParams }) {
             {lastRow?.points_on_bench !== undefined ? (
               <span><i>نقاط على الدكة</i><b>{lastRow.points_on_bench}</b></span>
             ) : null}
-            {lastRow?.event_transfers_cost ? (
-              <span><i>خصم التحويلات</i><b>-{lastRow.event_transfers_cost}</b></span>
-            ) : null}
           </div>
           {chips.length ? (
             <div className="chips-row">
@@ -346,7 +460,8 @@ export default async function TeamPage({ searchParams }) {
             </div>
           ) : null}
           <p className="muted small live-note">
-            متوسط الجولة وأعلى نقاط من FPL الرسمي للجولة {gw?.id}. الترتيب العام والتغيّر من سجل فريقك الرسمي.
+            متوسط الجولة وأعلى نقاط من FPL الرسمي للجولة {gw?.id}. الترتيب العام والتغيّر والترتيب المئوي من سجل فريقك الرسمي.
+            «الأمان» و«متوسط أول 10K» مش منشورين في FPL، فمش بنعرضهم.
           </p>
         </div>
       ) : null}
@@ -384,33 +499,6 @@ export default async function TeamPage({ searchParams }) {
             الترشيح مبني على النقاط المتوقعة الرسمية من FPL وميزانيتك (البنك + سعر البيع) — فرق
             <b> +{suggestion.gain.toFixed(1)} xP</b> للجولة الجاية. ده تقدير آلي، مش توصية مؤكدة.
           </p>
-        </div>
-      ) : null}
-
-      {leagues.length ? (
-        <div className="card" style={{ marginBottom: 18 }}>
-          <div className="card-head">
-            <h3>ترتيبك في ليدجاتك</h3>
-            <span className="badge neutral">{leagues.length} ليدج</span>
-          </div>
-          <div className="lg-list">
-            {leagues.map((l) => (
-              <div className="lg" key={l.id}>
-                <b>{l.name}</b>
-                <div className="lg-meta">
-                  <span>
-                    ترتيبك <b>#{l.rank ? Number(l.rank).toLocaleString('en-US') : '—'}</b>
-                  </span>
-                  <span>
-                    نقاطك <b>{l.points ?? '—'}</b>
-                  </span>
-                  {l.size ? (
-                    <span className="muted">من {Number(l.size).toLocaleString('en-US')}</span>
-                  ) : null}
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
       ) : null}
     </div>
