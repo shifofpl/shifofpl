@@ -525,8 +525,9 @@ table.data tbody tr:last-child td { border-bottom: none; }
   table.fixtures-table th:nth-child(2), table.fixtures-table td:nth-child(2),
   table.fixtures-table th:nth-child(3), table.fixtures-table td:nth-child(3),
   table.fixtures-table th:nth-child(4), table.fixtures-table td:nth-child(4) { display: none; }
-  table.fixtures-table th, table.fixtures-table td { padding: 9px 6px; }
-  .match-cell { gap: 6px; }
+  table.fixtures-table th, table.fixtures-table td { padding: 9px 6px; white-space: normal; }
+  table.fixtures-table .match-cell { gap: 5px; flex-wrap: wrap; }
+  table.fixtures-table .team-dot { display: none; }
   .own .bar { display: none; }
   table.data thead th { position: static; }
   .wrap { padding: 0 14px; }
