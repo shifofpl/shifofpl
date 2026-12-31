@@ -468,6 +468,27 @@ table.data tbody tr:last-child td { border-bottom: none; }
 .pager button:disabled { opacity: 0.45; cursor: default; }
 .pager span { color: var(--muted); font-size: 14px; }
 
+/* ---------- team cards ---------- */
+.pcard-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.pcard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+.pcard.captain { border-color: var(--brand); background: var(--brand-soft); }
+.pcard-body { flex: 1; min-width: 0; }
+.pcard-body b { display: flex; align-items: center; gap: 5px; font-size: 14.5px; }
+.pcard-body span { display: block; color: var(--muted); font-size: 12px; line-height: 1.2; }
+.pcard-points { font-weight: 900; font-variant-numeric: tabular-nums; }
+.cap-badge { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 5px; background: var(--brand); color: #fff; font-size: 10.5px; font-weight: 900; }
+.cap-badge.vice { background: #94a3b8; }
+
+.match-cell { display: inline-flex; align-items: center; gap: 8px; }
+
 /* ---------- footer ---------- */
 .site-footer { border-top: 1px solid var(--line); background: #fff; padding: 26px 0 34px; color: var(--muted); font-size: 13.5px; }
 .site-footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
@@ -482,8 +503,19 @@ table.data tbody tr:last-child td { border-bottom: none; }
   .filters { grid-template-columns: 1fr 1fr; }
   .filters .count { grid-column: 1 / -1; }
 }
+@media (max-width: 980px) {
+  .pcard-grid { grid-template-columns: 1fr 1fr; }
+}
 @media (max-width: 620px) {
   :root { --header-h: 0px; }
+  .pcard-grid { grid-template-columns: 1fr; }
+  table.players-table { min-width: 0; }
+  table.players-table th:nth-child(3), table.players-table td:nth-child(3),
+  table.players-table th:nth-child(6), table.players-table td:nth-child(6),
+  table.players-table th:nth-child(8), table.players-table td:nth-child(8) { display: none; }
+  table.fixtures-table { min-width: 0; }
+  table.fixtures-table th:nth-child(3), table.fixtures-table td:nth-child(3) { display: none; }
+  .own .bar { display: none; }
   table.data thead th { position: static; }
   .wrap { padding: 0 14px; }
   .card { padding: 16px; }

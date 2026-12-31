@@ -151,7 +151,7 @@ export default function PlayersTable({ players, teams, initialSort = 'points', i
       </div>
 
       <div className="table-wrap">
-        <table className="data">
+        <table className="data players-table">
           <thead>
             <tr>
               {COLUMNS.map((c) => (
