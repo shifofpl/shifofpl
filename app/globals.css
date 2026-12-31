@@ -521,8 +521,12 @@ table.data tbody tr:last-child td { border-bottom: none; }
   table.players-table .player-cell .en { font-size: 10.5px; }
   table.players-table .player-cell { gap: 7px; }
   .header-cta { display: none; }
-  table.fixtures-table { min-width: 0; }
-  table.fixtures-table th:nth-child(3), table.fixtures-table td:nth-child(3) { display: none; }
+  table.fixtures-table { min-width: 0; width: 100%; font-size: 12.5px; }
+  table.fixtures-table th:nth-child(2), table.fixtures-table td:nth-child(2),
+  table.fixtures-table th:nth-child(3), table.fixtures-table td:nth-child(3),
+  table.fixtures-table th:nth-child(4), table.fixtures-table td:nth-child(4) { display: none; }
+  table.fixtures-table th, table.fixtures-table td { padding: 9px 6px; }
+  .match-cell { gap: 6px; }
   .own .bar { display: none; }
   table.data thead th { position: static; }
   .wrap { padding: 0 14px; }
