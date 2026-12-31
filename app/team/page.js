@@ -38,7 +38,7 @@ const kickoffAr = (iso) => {
   const hour = get('hour');
   const minute = get('minute');
   const ampm = get('dayPeriod').replace(/\s+/g, '');
-  return `${day}/${month} · ${hour}:${minute} ${ampm}`;
+  return { clock: `${day}/${month} · ${hour}:${minute}`, mark: ampm };
 };
 
 const initialsOf = (nameAr) =>
@@ -365,7 +365,12 @@ export default async function TeamPage({ searchParams }) {
                       ) : null}
                       <i className={`fdr-dot fdr${fx.difficulty}`} />
                       {fx.opponentShort} ({fx.home ? 'H' : 'A'})
-                      {fx.kickoff ? <span className="fx-ko ltr">{kickoffAr(fx.kickoff)}</span> : null}
+                      {fx.kickoff ? (
+                        <span className="fx-ko">
+                          <span className="fx-clock ltr">{kickoffAr(fx.kickoff).clock}</span>
+                          <span className="fx-am">{kickoffAr(fx.kickoff).mark}</span>
+                        </span>
+                      ) : null}
                     </>
                   ) : (
                     '—'
