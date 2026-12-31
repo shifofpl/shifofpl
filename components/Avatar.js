@@ -15,7 +15,7 @@ export default function Avatar({ src, name, className = 'avatar', size, initials
 
   if ((!src || failed) && initials) {
     return (
-      <span className={`avatar-ini${className === 'pp-img' ? ' on-pitch' : ''}`} style={style} aria-hidden="true">
+      <span className={`avatar-ini ${className}${className === 'pp-img' ? ' on-pitch' : ''}`} style={style} aria-hidden="true">
         {initials}
       </span>
     );

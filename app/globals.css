@@ -899,6 +899,7 @@ table.data tbody tr:last-child td { border-bottom: none; }
 /* award cards: real photo, one ink colour everywhere */
 .award, .award b { color: var(--ink); }
 .award-body { display: flex; align-items: center; gap: 9px; }
+.award-img.avatar-ini { background: #e6edf5; color: #4a5a6e; font-size: 12px; font-weight: 800; }
 .award-img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; object-position: top center; background: #e6edf5; }
 .award-body b { font-size: 13.5px; line-height: 1.25; }
 .award-body span { display: block; }
