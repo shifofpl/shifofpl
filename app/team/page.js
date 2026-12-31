@@ -720,7 +720,7 @@ export default async function TeamPage({ searchParams }) {
             <div className="club-row club-head">
               <span>النادي</span>
               <span>خصومك</span>
-              <span>متوسطهم</span>
+              <span>معدلهم</span>
               <span>أنت</span>
               <span>الفرق</span>
             </div>
