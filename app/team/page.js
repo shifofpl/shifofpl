@@ -13,6 +13,14 @@ const POS_ORDER = [1, 2, 3, 4];
 const POS_LABEL = { 1: 'حراسة', 2: 'دفاع', 3: 'وسط', 4: 'هجوم' };
 const POS_CODE = { 1: 'GKP', 2: 'DEF', 3: 'MID', 4: 'FWD' };
 
+// A pitch card is ~70px wide: keep the family name when the full name would
+// wrap, so every card reads as one line.
+const shortName = (nameAr) => {
+  const parts = String(nameAr || '').trim().split(' ').filter(Boolean);
+  if (parts.length > 1 && parts.join(' ').length > 12) return parts[parts.length - 1];
+  return parts.join(' ');
+};
+
 const initialsOf = (nameAr) =>
   String(nameAr || '')
     .split(' ')
@@ -37,7 +45,7 @@ function PitchPlayer({ p, fixture, benchIndex, benchPos }) {
         {p.is_vice_captain ? <span className="pp-arm v">V</span> : null}
         <span className="pp-pts">{p.points}</span>
       </div>
-      <b>{player.nameAr}</b>
+      <b title={player.nameAr}>{shortName(player.nameAr)}</b>
       {fixture ? (
         <span className={`pp-fx fdr${fixture.difficulty}`}>
           {fixture.opponentShort} ({fixture.home ? 'H' : 'A'})
