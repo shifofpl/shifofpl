@@ -873,8 +873,12 @@ table.data tbody tr:last-child td { border-bottom: none; }
 .fx-vs { font-size: 11px; color: var(--muted); }
 .fx-ko { font-size: 11px; color: var(--muted); white-space: nowrap; }
 .awards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-.award { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; background: #fff; }
-.award-tag { font-size: 11px; font-weight: 800; }
+.award { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center;
+  justify-content: space-between; gap: 10px; background: #fff; }
+.award-tag { font-size: 11px; font-weight: 800; background: var(--bg); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+.award.hero .award-tag { background: #d6f5e6; }
+.award.flop .award-tag { background: #fde6e3; }
+.award.nightmare .award-tag { background: #ece6fb; }
 .award b { font-size: 13.5px; }
 .award-pts { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .award.hero { border-color: #a9e3c9; background: #f2fdf7; }
