@@ -22,6 +22,19 @@ const shortName = (nameAr) => {
   return parts.join(' ');
 };
 
+const kickoffAr = (iso) => {
+  if (!iso) return '';
+  return new Intl.DateTimeFormat('ar-EG', {
+    timeZone: 'Africa/Cairo',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  }).format(new Date(iso));
+};
+
 const initialsOf = (nameAr) =>
   String(nameAr || '')
     .split(' ')
@@ -136,9 +149,12 @@ export default async function TeamPage({ searchParams }) {
     const f = list[0];
     const home = f.team_h === teamId;
     const oppId = home ? f.team_a : f.team_h;
+    const opp = teamsById.get(oppId);
     return {
-      opponentShort: teamsById.get(oppId)?.short || '',
-      opponentAr: teamsById.get(oppId)?.nameAr || '',
+      opponentShort: opp?.short || '',
+      opponentAr: opp?.nameAr || '',
+      opponentCode: opp?.code || null,
+      ownCode: teamsById.get(teamId)?.code || null,
       home,
       difficulty: home ? f.team_h_difficulty : f.team_a_difficulty,
       kickoff: f.kickoff_time,
@@ -259,6 +275,44 @@ export default async function TeamPage({ searchParams }) {
           النقاط من الجولة {gw?.id} الرسمية، وxP هو توقع FPL للجولة الجاية.
         </p>
       </div>
+      <div className="awards">
+        <div className="award hero">
+          <span className="award-tag">بطل الجولة</span>
+          {hero?.player ? (
+            <>
+              <b>{hero.player.nameAr}</b>
+              <span className="award-pts">{rawPts(hero)} نقطة</span>
+            </>
+          ) : (
+            <b>—</b>
+          )}
+        </div>
+        <div className="award flop">
+          <span className="award-tag">خيبة الجولة</span>
+          {flop?.player ? (
+            <>
+              <b>{flop.player.nameAr}</b>
+              <span className="award-pts">{rawPts(flop)} نقطة</span>
+            </>
+          ) : (
+            <b>—</b>
+          )}
+        </div>
+        <div className="award nightmare">
+          <span className="award-tag">كابوس الجولة</span>
+          {nightmare?.player ? (
+            <>
+              <b>{nightmare.player.nameAr}</b>
+              <span className="award-pts">{rawPts(nightmare)} نقطة على الدكة</span>
+            </>
+          ) : (
+            <b>—</b>
+          )}
+        </div>
+      </div>
+      <p className="muted small" style={{ margin: '8px 2px 0' }}>
+        الجوائز من نقاط الجولة {gw?.id} الرسمية: أعلى وأقل لاعب في الأساسي، وأعلى لاعب سيبته على الدكة.
+      </p>
     </>
   );
 
@@ -276,8 +330,16 @@ export default async function TeamPage({ searchParams }) {
                 <span className="fx-opp">
                   {fx ? (
                     <>
+                      {fx.ownCode ? (
+                        <img className="fx-badge" src={`https://resources.premierleague.com/premierleague/badges/50/t${fx.ownCode}.png`} alt="" loading="lazy" />
+                      ) : null}
+                      <span className="fx-vs">ضد</span>
+                      {fx.opponentCode ? (
+                        <img className="fx-badge" src={`https://resources.premierleague.com/premierleague/badges/50/t${fx.opponentCode}.png`} alt="" loading="lazy" />
+                      ) : null}
                       <i className={`fdr-dot fdr${fx.difficulty}`} />
-                      {fx.opponentAr} ({fx.home ? 'ض' : 'خ'})
+                      {fx.opponentShort} ({fx.home ? 'H' : 'A'})
+                      {fx.kickoff ? <span className="fx-ko">{kickoffAr(fx.kickoff)}</span> : null}
                     </>
                   ) : (
                     '—'
@@ -324,6 +386,14 @@ export default async function TeamPage({ searchParams }) {
       </div>
     </div>
   );
+
+  // جوائز الجولة — كلها من نقاط الجولة الرسمية، مفيش تقدير
+  const rawPts = (p) => liveById.get(p.element)?.total_points ?? 0;
+  const mins = (p) => liveById.get(p.element)?.minutes ?? 0;
+  const played = starters.filter((p) => p.player && mins(p) > 0);
+  const hero = (played.length ? played : starters.filter((p) => p.player)).slice().sort((a, b) => rawPts(b) - rawPts(a))[0] || null;
+  const flop = (played.length ? played : starters.filter((p) => p.player)).slice().sort((a, b) => rawPts(a) - rawPts(b))[0] || null;
+  const nightmare = benchSorted.filter((p) => p.player).slice().sort((a, b) => rawPts(b) - rawPts(a))[0] || null;
 
   const captainNow = picksList.find((p) => p.is_captain) || null;
   const altCaptains = picksList

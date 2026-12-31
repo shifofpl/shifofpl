@@ -867,3 +867,23 @@ table.data tbody tr:last-child td { border-bottom: none; }
   .bench-row { grid-template-columns: repeat(4, 1fr); gap: 4px; }
   .bench-row .pp b { font-size: 11.5px; }
 }
+
+/* fixture rows with badges + kickoff, and the gameweek awards */
+.fx-badge { width: 18px; height: 18px; object-fit: contain; }
+.fx-vs { font-size: 11px; color: var(--muted); }
+.fx-ko { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.awards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.award { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; background: #fff; }
+.award-tag { font-size: 11px; font-weight: 800; }
+.award b { font-size: 13.5px; }
+.award-pts { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.award.hero { border-color: #a9e3c9; background: #f2fdf7; }
+.award.hero .award-tag { color: #0a7a4a; }
+.award.flop .award-tag { color: #a33626; }
+.award.nightmare .award-tag { color: #6b4bb5; }
+@media (max-width: 620px) {
+  .awards { grid-template-columns: 1fr; }
+  .fx-row { grid-template-columns: 1fr auto; row-gap: 3px; }
+  .fx-opp { justify-content: flex-end; }
+  .fx-xp, .fx-pts { font-size: 11.5px; }
+}
