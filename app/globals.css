@@ -856,7 +856,7 @@ table.data tbody tr:last-child td { border-bottom: none; }
 
 /* phones: the pitch takes the whole screen width so the player cards grow */
 @media (max-width: 620px) {
-  .pitch-card { margin-inline: -20px; border-radius: 0; border-inline: 0; padding: 10px 8px 14px; }
+  .pitch-card { margin-inline: -14px; border-radius: 0; border-inline: 0; padding: 10px 6px 14px; }
   .pitch { border-radius: 12px; padding: 18px 6px 20px; }
   .pitch-line { gap: 2px; }
   .pitch-line .pp { flex: 1 1 0; }
