@@ -2,20 +2,19 @@ import Link from 'next/link';
 import { getBootstrap, getFixtures, buildIndex, formatKickoff, formatDeadline } from '../../lib/fpl';
 
 export const revalidate = 120;
+export const dynamic = 'force-static';
 
 export const metadata = {
   title: 'مباريات الجولة',
   description: 'جدول مباريات البريميرليج جولة بجولة بالعربي، مع صعوبة كل مباراة في الفانتازي.',
 };
 
-export default async function FixturesPage({ searchParams }) {
-  const params = await searchParams;
+export default async function FixturesPage() {
   const [bootstrap, fixtures] = await Promise.all([getBootstrap(), getFixtures()]);
   const idx = buildIndex(bootstrap, fixtures);
   const teamById = new Map(idx.teams.map((t) => [t.id, t]));
   const currentId = idx.current?.id || 1;
-  const wanted = Number(params?.gw);
-  const gwId = Number.isFinite(wanted) && wanted > 0 ? wanted : currentId;
+  const gwId = currentId;
   const gw = (idx.gameweeks || []).find((e) => e.id === gwId);
 
   const list = fixtures

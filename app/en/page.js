@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { getBootstrap, getFixtures, buildIndex, formatDeadline } from '../../lib/fpl';
 
 export const revalidate = 60;
+// Static on purpose: no live FPL fetch at request time.
+export const dynamic = 'force-static';
 export const metadata = { title: 'shifofpl — Arabic FPL data', description: 'Arabic-language Fantasy Premier League stats built on the official FPL API.' };
 
 export default async function EnglishPage() {

@@ -2,6 +2,9 @@ import { getBootstrap, getFixtures, buildIndex } from '../../lib/fpl';
 import PlayersTable from './PlayersTable';
 
 export const revalidate = 60;
+// Prerendered on purpose: the page must not depend on a live FPL fetch at
+// request time (that is what made the Vercel function return 500).
+export const dynamic = 'force-static';
 
 export const metadata = {
   title: 'جدول اللاعبين',
@@ -20,12 +23,12 @@ function toRow(p) {
 
 const SORTS = new Set(['points', 'form', 'selected', 'price', 'name', 'team', 'pos']);
 
-export default async function PlayersPage({ searchParams }) {
-  const params = await searchParams;
+export default async function PlayersPage() {
+  const params = {};
   const [bootstrap, fixtures] = await Promise.all([getBootstrap(), getFixtures()]);
   const idx = buildIndex(bootstrap, fixtures);
-  const sort = SORTS.has(params?.sort) ? params.sort : 'points';
-  const dir = params?.dir === 'asc' ? 'asc' : 'desc';
+  const sort = 'points';
+  const dir = 'desc';
 
   return (
     <div className="wrap">

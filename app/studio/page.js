@@ -3,6 +3,8 @@ import { getBootstrap, getFixtures, buildIndex, formatDeadline, price } from '..
 import Avatar from '../../components/Avatar';
 
 export const revalidate = 60;
+// Static on purpose: no live FPL fetch at request time.
+export const dynamic = 'force-static';
 export const metadata = { title: 'ستوديو shifofpl', description: 'أدوات الفانتازي: اختيار اللاعبين، خطة الماتشات، وفحص فريقك.' };
 
 export default async function StudioPage() {
