@@ -796,3 +796,5 @@ table.data tbody tr:last-child td { border-bottom: none; }
   .team-stats > span { min-width: 66px; padding: 5px 8px; }
   .team-stats b { font-size: 13.5px; }
 }
+
+.ltr { unicode-bidi: isolate; direction: ltr; }

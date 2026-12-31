@@ -94,7 +94,7 @@ export default function RootLayout({ children }) {
                 موقع فانتازي عربي مستقل. كل الأرقام من API البريميرليج الرسمي، وبنحدّثها على السيرفر كل دقيقة.
               </p>
               <p className="foot-note small">
-                مش تابع للبريميرليج ولا لـ Fantasy Premier League الرسمي. أي تشكيل أو ترشيح بنحسبه بنكتب جنبه إنه تقدير.
+                مش تابع للبريميرليج ولا للعبة <span dir="ltr" className="ltr">Fantasy Premier League</span> الرسمية. أي تشكيل أو ترشيح بنحسبه بنكتب جنبه إنه تقدير.
               </p>
             </div>
             <div>
