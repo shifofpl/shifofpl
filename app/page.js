@@ -123,15 +123,22 @@ export default async function HomePage() {
   };
 
   const pressers = players
-    .filter((p) => p.news && p.news.length > 6)
-    .sort((a, b) => (a.chance ?? 100) - (b.chance ?? 100))
+    .filter(
+      (p) =>
+        p.news &&
+        p.news.length > 6 &&
+        ['d', 'i', 's', 'u'].includes(p.status) &&
+        (p.chance === null || p.chance === undefined || p.chance > 0)
+    )
+    .sort((a, b) => b.selected - a.selected)
     .slice(0, 8);
 
   let coaches = [];
   try {
     const standings = await getLeagueStandings(314, 1);
     const top = (standings?.standings?.results || []).slice(0, 5);
-    const settled = await Promise.allSettled(top.map((e) => getEntryPicks(e.entry, gw?.id)));
+    const coachGw = current?.id || Math.max(1, (gw?.id || 2) - 1);
+    const settled = await Promise.allSettled(top.map((e) => getEntryPicks(e.entry, coachGw)));
     coaches = top.map((e, i) => {
       const res = settled[i];
       const data = res.status === 'fulfilled' ? res.value : null;
@@ -144,6 +151,7 @@ export default async function HomePage() {
         if (pl && counts[pl.pos] !== undefined) counts[pl.pos] += 1;
       });
       return {
+        gw: coachGw,
         entry: e.entry,
         rank: e.rank,
         entryName: e.entry_name,
@@ -596,7 +604,7 @@ export default async function HomePage() {
           </div>
           <div className="sfoot">
             <span>←</span>
-            <span>مدربين حقيقيين من الترتيب العام لـFPL وتشكيلتهم الفعلية في الجولة {gw?.id} — مفيش أسماء محللين وهمية.</span>
+            <span>مدربين حقيقيين من الترتيب العام لـFPL وتشكيلتهم الفعلية في الجولة {coaches[0]?.gw || gw?.id} — مفيش أسماء محللين وهمية.</span>
           </div>
         </div>
       </section>
