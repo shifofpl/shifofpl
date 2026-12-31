@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getBootstrap, getFixtures, buildIndex, formatDeadline, formatKickoff, price } from '../lib/fpl';
+import { getBootstrap, getFixtures, buildIndex, formatDeadline, formatKickoff, price, getLeagueStandings, getEntryPicks } from '../lib/fpl';
 import Countdown from '../components/Countdown';
 import Avatar from '../components/Avatar';
 import Section from '../components/Section';
@@ -26,6 +26,38 @@ function DataRow({ p, value, barPct, badge }) {
         <b style={{ fontVariantNumeric: 'tabular-nums' }}>{value}</b>
         {badge}
       </div>
+    </div>
+  );
+}
+
+
+function XIList({ xi }) {
+  const groups = [
+    { pos: 'GKP', label: 'حراسة' },
+    { pos: 'DEF', label: 'دفاع' },
+    { pos: 'MID', label: 'وسط' },
+    { pos: 'FWD', label: 'هجوم' },
+  ];
+  return (
+    <div className="xi">
+      {groups.map((g) => {
+        const line = xi.filter((p) => p.pos === g.pos);
+        if (!line.length) return null;
+        return (
+          <div className="xi-line" key={g.pos}>
+            <span className="xi-tag">{g.label}</span>
+            <div className="xi-players">
+              {line.map((p) => (
+                <Link className="xi-player" key={p.id} href={`/players/${p.id}`}>
+                  <Avatar src={p.photoUrl} name={p.nameAr} />
+                  <b>{p.nameAr}</b>
+                  <span>{p.epNext ? `xP ${p.epNext.toFixed(1)}` : '—'}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -74,6 +106,58 @@ export default async function HomePage() {
   const topDefcon = [...players].sort((a, b) => b.defcon - a.defcon).slice(0, 6);
   const risers = [...players].filter((p) => p.pricePct > 0).sort((a, b) => b.pricePct - a.pricePct).slice(0, 6);
   const fallers = [...players].filter((p) => p.pricePct < 0).sort((a, b) => a.pricePct - b.pricePct).slice(0, 6);
+  const radarTeams = teams
+    .map((t) => ({ t, ep: players.filter((p) => p.teamId === t.id).reduce((sum, p) => sum + Math.max(0, p.epNext || 0), 0) }))
+    .sort((a, b) => b.ep - a.ep)
+    .slice(0, 4)
+    .map((x) => x.t);
+
+  const expectedXI = (teamId) => {
+    const squad = players.filter((p) => p.teamId === teamId && p.status !== 'u');
+    const take = (pos, n) =>
+      squad
+        .filter((p) => p.pos === pos)
+        .sort((a, b) => (b.epNext || 0) - (a.epNext || 0))
+        .slice(0, n);
+    return [...take('GKP', 1), ...take('DEF', 4), ...take('MID', 4), ...take('FWD', 2)];
+  };
+
+  const pressers = players
+    .filter((p) => p.news && p.news.length > 6)
+    .sort((a, b) => (a.chance ?? 100) - (b.chance ?? 100))
+    .slice(0, 8);
+
+  let coaches = [];
+  try {
+    const standings = await getLeagueStandings(314, 1);
+    const top = (standings?.standings?.results || []).slice(0, 5);
+    const settled = await Promise.allSettled(top.map((e) => getEntryPicks(e.entry, gw?.id)));
+    coaches = top.map((e, i) => {
+      const res = settled[i];
+      const data = res.status === 'fulfilled' ? res.value : null;
+      const picks = data?.picks || [];
+      const captainPick = picks.find((pk) => pk.is_captain);
+      const captain = captainPick ? byId.get(captainPick.element) : null;
+      const counts = { GKP: 0, DEF: 0, MID: 0, FWD: 0 };
+      picks.filter((pk) => pk.multiplier > 0).forEach((pk) => {
+        const pl = byId.get(pk.element);
+        if (pl && counts[pl.pos] !== undefined) counts[pl.pos] += 1;
+      });
+      return {
+        entry: e.entry,
+        rank: e.rank,
+        entryName: e.entry_name,
+        playerName: e.player_name,
+        overallRank: e.total,
+        points: data?.entry_history?.points ?? null,
+        captain,
+        formation: `${counts.DEF}-${counts.MID}-${counts.FWD}`,
+      };
+    });
+  } catch {
+    coaches = [];
+  }
+
   const flagged = players
     .filter((p) => p.status && p.status !== 'a')
     .sort((a, b) => (a.chance ?? 100) - (b.chance ?? 100))
@@ -380,6 +464,75 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section className="section" id="radar">
+        <div className="wrap">
+          <div className="shead">
+            <span className="sicon" aria-hidden="true">📡</span>
+            <h2>رادار ما قبل الديدلاين</h2>
+            <span className="sbadge">تقدير shifofpl</span>
+          </div>
+          <div className="sbody">
+            <div className="grid two">
+              <TabCard
+                small
+                title="التشكيلات المتوقعة"
+                icon="🧩"
+                items={radarTeams.map((t) => ({
+                  label: t.shortAr || t.short,
+                  content: <XIList xi={expectedXI(t.id)} />,
+                }))}
+                footer="التشكيل محسوب عندنا من دقايق اللاعبين والنقاط المتوقعة — تقدير مش خبر مؤكد."
+              />
+              <TabCard
+                small
+                title="قبل الماتش"
+                icon="🗞️"
+                items={[
+                  {
+                    label: 'أخبار اللاعبين',
+                    count: pressers.length,
+                    content: (
+                      <div className="rows">
+                        {pressers.map((p) => (
+                          <Link className="row" key={p.id} href={`/players/${p.id}`} style={{ gridTemplateColumns: '34px 1fr auto' }}>
+                            <Avatar src={p.photoUrl} name={p.nameAr} />
+                            <div className="who">
+                              <b>{p.nameAr}</b>
+                              <span>{p.teamAr} · {p.news}</span>
+                            </div>
+                            <span className="badge neutral">{p.chance != null ? `${p.chance}%` : '—'}</span>
+                          </Link>
+                        ))}
+                      </div>
+                    ),
+                  },
+                  {
+                    label: 'مؤتمرات المدربين',
+                    content: (
+                      <div className="note">
+                        <b>مفيش مصدر رسمي لمؤتمرات المدربين في API الفانتازي.</b>
+                        <p>
+                          عشان كده مش بنكتب تصريحات من عندنا. بنعرض بدالها آخر أخبار اللاعبين الرسمية من FPL، واللي
+                          بيطلع منها قرار اللعب من عدمه.
+                        </p>
+                        <p className="muted">
+                          التشكيلات المتوقعة في التاب اللي جنب دي محسوبة آليًا من دقايق اللاعبين — تقدير، مش تأكيد.
+                        </p>
+                      </div>
+                    ),
+                  },
+                ]}
+                footer="كل اللي مكتوب هنا مصدره داتا FPL الرسمية أو حسابنا، ومكتوب جنبه أنه تقدير."
+              />
+            </div>
+          </div>
+          <div className="sfoot">
+            <span>←</span>
+            <span>راجع الرادار ده قبل الديدلاين: ديدلاين الجولة {gw?.id} {formatDeadline(gw?.deadline_time)} بتوقيت القاهرة.</span>
+          </div>
+        </div>
+      </section>
+
       <Section
         className="alt"
         id="injuries"
@@ -407,6 +560,77 @@ export default async function HomePage() {
           ))}
         </div>
       </Section>
+
+      <section className="section alt" id="coaches">
+        <div className="wrap">
+          <div className="shead">
+            <span className="sicon" aria-hidden="true">👔</span>
+            <h2>تشكيلات المدربين</h2>
+            <span className="sbadge">{coaches.length} مدرب حقيقي</span>
+          </div>
+          <div className="sbody">
+            <div className="rows">
+              {coaches.map((c) => (
+                <div className="row coach" key={c.entry}>
+                  <span className="rank">{c.rank}</span>
+                  <div className="who">
+                    <b>{c.entryName}</b>
+                    <span>
+                      {c.playerName} · ترتيبه العام {c.overallRank ? Number(c.overallRank).toLocaleString('ar-EG') : '—'}
+                    </span>
+                  </div>
+                  <span className="chip">{c.formation}</span>
+                  <div className="who" style={{ minWidth: 90 }}>
+                    <b>{c.captain ? c.captain.nameAr : '—'}</b>
+                    <span>الكابتن</span>
+                  </div>
+                  <b style={{ fontVariantNumeric: 'tabular-nums' }}>{c.points ?? '—'}</b>
+                </div>
+              ))}
+              {!coaches.length ? (
+                <div className="empty">
+                  <p className="muted">مش قادرين نجيب تشكيلات المدربين دلوقتي — جرّب تحديث الصفحة بعد شوية.</p>
+                </div>
+              ) : null}
+            </div>
+          </div>
+          <div className="sfoot">
+            <span>←</span>
+            <span>مدربين حقيقيين من الترتيب العام لـFPL وتشكيلتهم الفعلية في الجولة {gw?.id} — مفيش أسماء محللين وهمية.</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="studio">
+        <div className="wrap">
+          <div className="shead">
+            <span className="sicon" aria-hidden="true">🎛️</span>
+            <h2>ستوديو shifofpl</h2>
+            <span className="sbadge">أدوات</span>
+          </div>
+          <div className="sbody">
+            <div className="grid three">
+              <Link className="tool" href="/players">
+                <b>اختار لاعب</b>
+                <span>فلتر بالمكان والسعر والملكية، وشوف الفورمة وآخر ٥ مباريات.</span>
+              </Link>
+              <Link className="tool" href="/fixtures">
+                <b>خطّط للماتشات</b>
+                <span>جدول صعوبة المباريات لكل فريق على ٦ جولات.</span>
+              </Link>
+              <Link className="tool" href="/team">
+                <b>افحص فريقك</b>
+                <span>حط ID فريقك وتشوف نقاطك وتشكيلتك وترتيبك.</span>
+              </Link>
+            </div>
+          </div>
+          <div className="sfoot">
+            <span>←</span>
+            <span>كل الأدوات دي مجانية ومفتوحة، وبتشتغل على داتا FPL الرسمية.</span>
+          </div>
+        </div>
+      </section>
+
     </>
   );
 }
