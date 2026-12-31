@@ -509,10 +509,14 @@ table.data tbody tr:last-child td { border-bottom: none; }
 @media (max-width: 620px) {
   :root { --header-h: 0px; }
   .pcard-grid { grid-template-columns: 1fr; }
-  table.players-table { min-width: 0; }
+  table.players-table { min-width: 0; width: 100%; font-size: 13.5px; }
+  table.players-table th:nth-child(2), table.players-table td:nth-child(2),
   table.players-table th:nth-child(3), table.players-table td:nth-child(3),
   table.players-table th:nth-child(6), table.players-table td:nth-child(6),
+  table.players-table th:nth-child(7), table.players-table td:nth-child(7),
   table.players-table th:nth-child(8), table.players-table td:nth-child(8) { display: none; }
+  table.players-table th, table.players-table td { padding: 10px 8px; }
+  .header-cta { display: none; }
   table.fixtures-table { min-width: 0; }
   table.fixtures-table th:nth-child(3), table.fixtures-table td:nth-child(3) { display: none; }
   .own .bar { display: none; }

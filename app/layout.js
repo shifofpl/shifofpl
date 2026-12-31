@@ -71,7 +71,7 @@ export default function RootLayout({ children }) {
                 </Link>
               ))}
             </nav>
-            <Link className="btn sm" href="/players">
+            <Link className="btn sm header-cta" href="/players">
               ادخل فريقك
             </Link>
           </div>
