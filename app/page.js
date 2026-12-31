@@ -355,7 +355,7 @@ export default async function HomePage() {
                   <div className="news-grid">
                     <Link className="news-feature" href={`/players/${feature.player?.id}`}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={`/api/photo/${feature.player?.code}?size=250&v=2`} alt="" />
+                      <img src={`/api/photo/${feature.player?.code}?size=250&v=3`} alt="" />
                       <span className="badge up" style={{ position: 'relative', alignSelf: 'flex-start' }}>
                         تشكيلة الجولة
                       </span>
