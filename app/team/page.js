@@ -360,16 +360,12 @@ export default async function TeamPage({ searchParams }) {
                 <span className="fx-opp">
                   {fx ? (
                     <>
-                      {fx.ownCode ? (
-                        <img className="fx-badge" src={`/api/badge/${fx.ownCode}`} alt="" loading="lazy" />
-                      ) : null}
-                      <span className="fx-vs">ضد</span>
                       {fx.opponentCode ? (
-                        <img className="fx-badge" src={`/api/badge/${fx.opponentCode}`} alt="" loading="lazy" />
+                        <img className="fx-badge" src={`/api/badge/${fx.opponentCode}`} alt={fx.opponentShort} loading="lazy" />
                       ) : null}
                       <i className={`fdr-dot fdr${fx.difficulty}`} />
                       {fx.opponentShort} ({fx.home ? 'H' : 'A'})
-                      {fx.kickoff ? <span className="fx-ko">{kickoffAr(fx.kickoff)}</span> : null}
+                      {fx.kickoff ? <span className="fx-ko ltr">{kickoffAr(fx.kickoff)}</span> : null}
                     </>
                   ) : (
                     '—'
@@ -382,7 +378,7 @@ export default async function TeamPage({ searchParams }) {
           })}
       </div>
       <p className="muted small" style={{ margin: '10px 2px 0' }}>
-        (ض) = على أرضك، (خ) = خارج الأرض. اللون = صعوبة المباراة عند FPL (١–٢ ساهل · ٣ متوسط · ٤–٥ صعب).
+        (ض) = على أرضك، (خ) = خارج الأرض. الشعار = نادي الخصم. اللون = صعوبة المباراة عند FPL (١–٢ ساهل · ٣ متوسط · ٤–٥ صعب).
       </p>
     </div>
   );
