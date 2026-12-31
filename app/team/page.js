@@ -212,7 +212,7 @@ export default async function TeamPage({ searchParams }) {
               <div className="row" key={l.name} style={{ gridTemplateColumns: '1fr auto auto' }}>
                 <div className="who">
                   <b>{l.name}</b>
-                  <span>{l.ok ? `أول ${l.size} في الليدج` : 'مش قادرين نجيب الليدج دلوقتي'}</span>
+                  <span>{l.ok ? `من أول ${l.size} في الليدج` : 'مش قادرين نجيب الليدج دلوقتي'}</span>
                 </div>
                 <b style={{ fontVariantNumeric: 'tabular-nums' }}>
                   {l.rank ? `#${l.rank}` : 'بره أول ٥٠'}
