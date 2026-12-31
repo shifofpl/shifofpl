@@ -169,6 +169,28 @@ main { padding: 24px 0 56px; }
 .hero .btn.ghost:hover { background: rgba(255, 255, 255, 0.2); }
 
 .hero-art { position: relative; display: flex; align-items: flex-end; justify-content: center; min-height: 300px; margin-bottom: -34px; }
+.hero-frame {
+  position: absolute;
+  bottom: 0;
+  height: 190px;
+  width: 128px;
+  overflow: hidden;
+  border-radius: 18px 18px 0 0;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-bottom: none;
+  background: linear-gradient(180deg, #f7fafc, #e8eef5);
+}
+.hero-frame img {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0%;
+  transform: scale(1.55);
+  transform-origin: 50% 12%;
+}
 .hero-art img {
   position: absolute;
   bottom: 0;
@@ -183,9 +205,9 @@ main { padding: 24px 0 56px; }
   mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
 }
-.hero-art img:nth-child(1) { left: -2%; height: 250px; opacity: 0.96; }
-.hero-art img:nth-child(2) { left: 50%; transform: translateX(-50%); height: 300px; z-index: 2; }
-.hero-art img:nth-child(3) { right: -4%; height: 240px; opacity: 0.96; }
+.hero-art .hero-frame:nth-child(1) { left: -2%; height: 250px; width: 118px; opacity: 0.96; }
+.hero-art .hero-frame:nth-child(2) { left: 50%; transform: translateX(-50%); height: 300px; width: 156px; z-index: 2; }
+.hero-art .hero-frame:nth-child(3) { right: -4%; height: 240px; width: 120px; opacity: 0.96; }
 
 .countdown { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
 .count-box {
@@ -686,7 +708,5 @@ table.data tbody tr:last-child td { border-bottom: none; }
 .team-filter select { flex: 1; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-family: inherit; font-size: 14px; font-weight: 700; color: var(--text); }
 /* hero photos: crop to the head so sponsor chest logos never show */
 .hero-art img { object-fit: cover; object-position: 50% 6%; }
-.hero-art img:nth-child(1) { width: 118px; }
-.hero-art img:nth-child(2) { width: 150px; }
-.hero-art img:nth-child(3) { width: 112px; }
-.hero-art::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 74px; background: linear-gradient(180deg, rgba(13,120,77,0) 0%, rgba(11,105,67,.92) 62%); border-radius: 0 0 0 0; pointer-events: none; z-index: 3; }
+
+.hero-art::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(180deg, rgba(13,120,77,0) 0%, rgba(11,105,67,.92) 62%); border-radius: 0 0 0 0; pointer-events: none; z-index: 3; }

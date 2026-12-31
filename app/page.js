@@ -265,8 +265,10 @@ export default async function HomePage() {
           </div>
           <div className="hero-art" aria-hidden="true">
             {hero.map((p) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={p.id} src={`/api/photo/${p.code}?size=250&v=2`} alt="" />
+              <span className="hero-frame" key={p.id}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/api/photo/${p.code}?size=250&v=3`} alt="" />
+              </span>
             ))}
           </div>
         </section>
