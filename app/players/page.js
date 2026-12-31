@@ -8,6 +8,39 @@ export const metadata = {
   description: 'كل لاعيبة البريميرليج في الفانتازي بالعربي: السعر، النقاط، الفورمة، الملكية، وصعوبة المباريات الجاية.',
 };
 
+// Only the fields the table actually renders, so the page payload stays small.
+function toRow(p) {
+  return {
+    id: p.id,
+    name: p.name,
+    nameAr: p.nameAr,
+    fullName: p.fullName,
+    teamId: p.teamId,
+    team: p.team,
+    teamAr: p.teamAr,
+    teamShort: p.teamShort,
+    pos: p.pos,
+    posAr: p.posAr,
+    price: p.price,
+    priceChange: p.priceChange,
+    points: p.points,
+    form: p.form,
+    selected: p.selected,
+    minutes: p.minutes,
+    goals: p.goals,
+    assists: p.assists,
+    xgi: p.xgi,
+    defcon: p.defcon,
+    photoUrl: p.photoUrl,
+    fixtures: p.fixtures.map((f) => ({
+      opponentShort: f.opponentShort,
+      home: f.home,
+      difficulty: f.difficulty,
+      event: f.event,
+    })),
+  };
+}
+
 const SORTS = new Set(['points', 'form', 'selected', 'price', 'goals', 'assists', 'minutes', 'xgi', 'defcon', 'name']);
 
 export default async function PlayersPage({ searchParams }) {
@@ -28,7 +61,7 @@ export default async function PlayersPage({ searchParams }) {
         واكتب اسم اللاعب بالعربي أو الإنجليزي في البحث.
       </p>
       <PlayersTable
-        players={idx.players}
+        players={idx.players.map(toRow)}
         teams={idx.teams}
         initialSort={sort}
         initialDir={dir}
