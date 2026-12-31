@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getBootstrap, getFixtures, buildIndex, getEntry, getEntryPicks, getEntryHistory, getEventLive, price } from '../../lib/fpl';
+import { getRivals } from '../../lib/rivals';
 import Avatar from '../../components/Avatar';
 import TeamTabs from '../../components/TeamTabs';
 
@@ -421,6 +422,84 @@ export default async function TeamPage({ searchParams }) {
     .slice(0, 3);
   const benchPoints = benchSorted.reduce((sum, p) => sum + (liveById.get(p.element)?.total_points || 0), 0);
 
+  // ---- rivals: captain shares, effective ownership, club impact ----
+  // All of it comes from the real picks of the managers in Ahmed's leagues.
+  // FPL does not publish captaincy by cohort, so no cohort number is invented.
+  const rivals = picks && gw?.id ? await getRivals(id, gw.id).catch(() => null) : null;
+  const playerById = new Map(idx.players.map((p) => [p.id, p]));
+  const pctOf = (num, den) => (den ? Math.round((num / den) * 100) : null);
+
+  const capBoard = [];
+  if (rivals) {
+    const seenCap = new Set();
+    if (captainNow?.player) {
+      capBoard.push({
+        el: captainNow.element,
+        player: captainNow.player,
+        counts: rivals.captainCount.get(captainNow.element) || { league: 0, egypt: 0 },
+        mine: true,
+        pts: captainNow.points,
+      });
+      seenCap.add(captainNow.element);
+    }
+    const ranked = [...rivals.captainCount.entries()]
+      .map(([el, counts]) => ({ el, counts, total: (counts.league || 0) + (counts.egypt || 0) }))
+      .sort((a, b) => b.total - a.total);
+    for (const row of ranked) {
+      if (seenCap.has(row.el)) continue;
+      const player = playerById.get(row.el);
+      if (!player) continue;
+      capBoard.push({ el: row.el, player, counts: row.counts, mine: false, pts: liveById.get(row.el)?.total_points ?? 0 });
+      seenCap.add(row.el);
+      if (capBoard.length >= 4) break;
+    }
+  }
+
+  const ownedByMe = new Set(picksList.map((p) => p.element));
+  const rivalTotal = rivals ? (rivals.sizes.league || 0) + (rivals.sizes.egypt || 0) : 0;
+  const threatRows = [];
+  if (rivals) {
+    for (const [el, counts] of rivals.ownerCount.entries()) {
+      if (ownedByMe.has(el)) continue;
+      const player = playerById.get(el);
+      if (!player) continue;
+      const n = (counts.league || 0) + (counts.egypt || 0);
+      if (n < 2) continue;
+      threatRows.push({ player, n, pct: pctOf(n, rivalTotal), pts: liveById.get(el)?.total_points ?? 0 });
+    }
+  }
+  threatRows.sort((a, b) => b.n - a.n || b.player.epNext - a.player.epNext);
+  const threats = threatRows.slice(0, 9);
+  const threatLines = ['FWD', 'MID', 'DEF']
+    .map((pos) => ({ pos, rows: threats.filter((t) => t.player.pos === pos) }))
+    .filter((l) => l.rows.length);
+
+  const clubMap = new Map();
+  if (rivals) {
+    for (const r of rivals.picks) {
+      for (const pick of r.picks) {
+        const player = playerById.get(pick.element);
+        if (!player) continue;
+        const row = clubMap.get(player.teamId) || { teamId: player.teamId, own: 0, pts: 0, mine: 0, minePts: 0 };
+        row.own += 1;
+        row.pts += liveById.get(pick.element)?.total_points || 0;
+        clubMap.set(player.teamId, row);
+      }
+    }
+    for (const p of picksList) {
+      if (!p.player) continue;
+      const row = clubMap.get(p.player.teamId);
+      if (row) {
+        row.mine += 1;
+        row.minePts += liveById.get(p.element)?.total_points || 0;
+      }
+    }
+  }
+  const clubRows = [...clubMap.values()]
+    .map((r) => ({ ...r, delta: r.minePts - r.pts }))
+    .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))
+    .slice(0, 8);
+
   const whatIfTab = (
     <div className="card">
       <div className="whatif">
@@ -550,6 +629,108 @@ export default async function TeamPage({ searchParams }) {
           <p className="muted small live-note">
             متوسط الجولة وأعلى نقاط من FPL الرسمي للجولة {gw?.id}. الترتيب العام والتغيّر والترتيب المئوي من سجل فريقك الرسمي.
             «الأمان» و«متوسط أول 10K» مش منشورين في FPL، فمش بنعرضهم.
+          </p>
+        </div>
+      ) : null}
+
+      {rivals && capBoard.length ? (
+        <div className="card" style={{ marginBottom: 18 }}>
+          <div className="card-head">
+            <h3>لوحة الكابتن</h3>
+            <span className="badge neutral">تقدير shifofpl</span>
+          </div>
+          <div className="cap-rows">
+            {capBoard.map((row) => (
+              <div className={`cap-row${row.mine ? ' mine' : ''}`} key={row.el}>
+                <Avatar src={row.player.photoUrl} name={row.player.nameAr} className="cap-img" initials={initialsOf(row.player.nameAr)} />
+                <div className="cap-who">
+                  <b>{row.player.nameAr}</b>
+                  <span className="muted small">
+                    {row.player.teamAr} · {row.pts} نقطة{row.mine ? ' · كابتنك' : ''}
+                  </span>
+                </div>
+                <div className="cap-bars">
+                  {rivals.cohorts.map((c) => {
+                    const p = pctOf(row.counts[c.key] || 0, rivals.sizes[c.key] || 0);
+                    return (
+                      <div className="cap-bar" key={c.key}>
+                        <span className="cap-bar-label">{c.label}</span>
+                        <i>
+                          <em style={{ width: `${p || 0}%` }} />
+                        </i>
+                        <b>{p === null ? '—' : `${p}%`}</b>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="muted small" style={{ marginBottom: 0 }}>
+            النسب محسوبة من تشكيلات فعلية: {rivals.sizes.league || 0} مدير في دوريك
+            {rivals.sizes.egypt ? ' + أول ١٠ في دوري مصر' : ''}. FPL مش بينشر نسب الكابتن عالميًا (ولا شرايح Top 10K)، فمش بنحط رقم من عندنا.
+          </p>
+        </div>
+      ) : null}
+
+      {threats.length ? (
+        <div className="card" style={{ marginBottom: 18 }}>
+          <div className="card-head">
+            <h3>أخطر اللاعبين ضدك</h3>
+            <span className="badge neutral">تقدير shifofpl</span>
+          </div>
+          <div className="eo-pitch">
+            {threatLines.map((line) => (
+              <div className="eo-line" key={line.pos}>
+                {line.rows.map((t) => (
+                  <div className="eo-player" key={t.player.id}>
+                    <Avatar src={t.player.photoUrl} name={t.player.nameAr} initials={initialsOf(t.player.nameAr)} />
+                    <span className="eo-name" title={t.player.nameAr}>{t.player.nameAr.split(' ').slice(-1)[0]}</span>
+                    <span className="eo-pct">{t.pct}%</span>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+          <p className="muted small" style={{ margin: '8px 2px 0' }}>
+            لاعبين خصومك بيملكوهم وأنت مش عندك. النسبة = قد إيه من {rivalTotal} تشكيلة خصم عندها اللاعب، وممكن تنزل ترتيبك لو جاب نقاط.
+          </p>
+        </div>
+      ) : null}
+
+      {clubRows.length ? (
+        <div className="card" style={{ marginBottom: 18 }}>
+          <div className="card-head">
+            <h3>تأثير الأندية</h3>
+            <span className="badge neutral">تقدير shifofpl</span>
+          </div>
+          <div className="club-table">
+            <div className="club-row club-head">
+              <span>النادي</span>
+              <span>عند خصومك</span>
+              <span>نقاطهم</span>
+              <span>الفرق</span>
+            </div>
+            {clubRows.map((c) => {
+              const t = teamsById.get(c.teamId);
+              return (
+                <div className="club-row" key={c.teamId}>
+                  <span className="club-name">
+                    {t?.code ? <img src={`/api/badge/${t.code}`} alt="" loading="lazy" /> : null}
+                    {t?.nameAr || t?.name || ''}
+                  </span>
+                  <span>{c.own}</span>
+                  <span>{c.pts}</span>
+                  <span className={c.delta >= 0 ? 'gain' : 'loss'}>
+                    {c.delta > 0 ? '+' : ''}
+                    {c.delta}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+          <p className="muted small" style={{ margin: '8px 2px 0' }}>
+            «عند خصومك» = عدد لاعيلي النادي في تشكيلات الخصوم، «نقاطهم» = اللي جابوها في الجولة {gw?.id}. «الفرق» = نقاطك من نفس النادي ناقص نقاطهم.
           </p>
         </div>
       ) : null}
