@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import Avatar from '../../../components/Avatar';
 import {
   getBootstrap,
   getFixtures,
@@ -62,8 +63,7 @@ export default async function PlayerPage({ params }) {
   return (
     <div className="wrap">
       <div className="player-head">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={p.photoUrl} alt={p.name} />
+        <Avatar src={p.photoUrl} name={p.nameAr} size={84} />
         <div style={{ flex: 1, minWidth: 240 }}>
           <h1>{p.nameAr}</h1>
           <div className="en">

@@ -1,6 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import Avatar from '../../components/Avatar';
 
 const POSITIONS = [
   { key: 'ALL', label: 'كل المراكز' },
@@ -208,8 +209,7 @@ export default function PlayersTable({ players, teams, initialSort = 'points', i
               <tr key={p.id}>
                 <td>
                   <Link href={`/players/${p.id}`} className="player-cell">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img className="avatar" src={p.photoUrl} alt="" loading="lazy" />
+                    <Avatar src={p.photoUrl} name={p.nameAr} />
                     <span>
                       <span className="ar">{p.nameAr}</span>
                       <span className="en">{p.name}</span>

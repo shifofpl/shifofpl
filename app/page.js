@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getBootstrap, getFixtures, buildIndex, formatDeadline, formatKickoff, price } from '../lib/fpl';
 import Countdown from '../components/Countdown';
+import Avatar from '../components/Avatar';
 
 export const revalidate = 60;
 
@@ -9,8 +10,7 @@ function PlayerRow({ p }) {
     <tr>
       <td>
         <Link href={`/players/${p.id}`} className="player-cell">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="avatar" src={p.photoUrl} alt="" loading="lazy" />
+          <Avatar src={p.photoUrl} name={p.nameAr} />
           <span>
             <span className="ar">{p.nameAr}</span>
             <span className="en">{p.name}</span>
