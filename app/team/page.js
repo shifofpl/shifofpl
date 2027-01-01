@@ -38,13 +38,12 @@ const kickoffAr = (iso) => {
   return `${get('day')}/${get('month')} · ${get('hour')}:${get('minute')}`;
 };
 
-const initialsOf = (nameAr) =>
-  String(nameAr || '')
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join('');
+const initialsOf = (nameAr) => {
+  const words = String(nameAr || '').split(' ').filter(Boolean);
+  if (words.length >= 2) return words.slice(0, 2).map((w) => w[0]).join('');
+  // A one-word name would otherwise leave a single lonely letter in the circle.
+  return (words[0] || '').slice(0, 2);
+};
 
 function PitchPlayer({ p, fixture, benchIndex, benchPos }) {
   const player = p.player;
